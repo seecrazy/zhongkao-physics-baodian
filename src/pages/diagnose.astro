@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DiagnosticApp from '../components/DiagnosticApp';
+import { DIAGNOSTIC_META, DIAGNOSTIC_QUESTION_IDS } from '../data/diagnostic';
+import { getQuestions } from '../data/questions';
+import { renderQuestionViews } from '../lib/math';
+import { withBase } from '../lib/paths';
+
+const questions = renderQuestionViews(getQuestions([...DIAGNOSTIC_QUESTION_IDS]));
+---
+
+<BaseLayout
+  title="满分诊断"
+  description="15 道题覆盖八大模块与三个难度层级，自动生成模块掌握度、三层表现和 7 天修复计划。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>满分诊断</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Diagnose before you grind</span>
+          <h1>先知道自己<br />丢在哪。</h1>
+          <p class="page-hero__lead">
+            一套覆盖八大模块的基础诊断。不预测考试分数，只定位当前最值得修复的漏洞，
+            并把结果变成接下来 7 天能执行的任务。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>{DIAGNOSTIC_META.questionCount} 道题 · 约 {DIAGNOSTIC_META.durationMinutes} 分钟</strong>
+          诊断按正确率评分。客观题自动判分，结果保存在本机浏览器，不会上传。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <DiagnosticApp
+          questions={questions}
+          baseUrl={withBase('/')}
+          client:load
+        />
+      </div>
+
+      <div class="diagnose-notes">
+        <div class="callout callout--green">
+          <strong>诊断之后先做什么？</strong>
+          <p>先按 7 天计划修复最弱的模块。不要在同一天做完所有任务，也不要在基础漏洞没补时连续刷综合题。</p>
+        </div>
+        <div class="callout callout--red">
+          <strong>关于诊断分数</strong>
+          <p>诊断正确率不等于中考分数。它的价值在于暴露模式，而不是给你贴标签或制造焦虑。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

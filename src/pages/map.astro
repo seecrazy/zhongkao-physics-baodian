@@ -1,0 +1,162 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MODULES } from '../data/modules';
+import { QUESTIONS } from '../data/questions';
+import { withBase } from '../lib/paths';
+
+const lessonEntries = await getCollection('lessons');
+const lessonsByModule = new Map(
+  MODULES.map((module) => [
+    module.id,
+    lessonEntries
+      .filter((lesson) => lesson.data.moduleId === module.id)
+      .sort((a, b) => a.data.order - b.data.order),
+  ]),
+);
+
+const tierCounts = (moduleId: string) => {
+  const questions = QUESTIONS.filter((question) => question.moduleId === moduleId);
+  return {
+    basic: questions.filter((question) => question.tier === 'basic').length,
+    medium: questions.filter((question) => question.tier === 'medium').length,
+    hard: questions.filter((question) => question.tier === 'hard').length,
+    total: questions.length,
+  };
+};
+---
+
+<BaseLayout
+  title="知识地图"
+  description="中考物理八大模块知识地图：从声与光、热与能、质量与密度、运动与力到压强浮力、功与机械、电学与电与磁。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>知识地图</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Knowledge map</span>
+          <h1>把整张卷子，<br />拆成可以逐个攻克的模块。</h1>
+          <p class="page-hero__lead">
+            八大模块不是八个孤岛。基础概念、标准模型和综合应用彼此连接。
+            先看清地图，再决定今天走哪一段。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>16 节微课 · 60 道精编题</strong>
+          每个模块都有“学—练—查”的入口。建议按掌握度低的模块优先，而不是按页码顺序硬刷。
+        </aside>
+      </header>
+
+      <nav class="map-index" aria-label="模块索引">
+        {MODULES.map((module) => (
+          <a href={`#${module.id}`}>
+            <span>{module.index}</span>
+            <strong>{module.title}</strong>
+            <i aria-hidden="true">{module.glyph}</i>
+          </a>
+        ))}
+      </nav>
+
+      <div class="map-legend">
+        <span><i class="tag tag--gold">基础</i> 概念、公式、直接运算</span>
+        <span><i class="tag tag--red">中档</i> 模型、步骤、综合应用</span>
+        <span><i class="tag">综合</i> 多过程、多知识、实验探究</span>
+        <a href={withBase('/formulas/')}>公式速查 ↗</a>
+      </div>
+
+      <div class="map-module-list">
+        {MODULES.map((module) => {
+          const lessons = lessonsByModule.get(module.id) ?? [];
+          const counts = tierCounts(module.id);
+          return (
+            <section class={`map-module map-module--${module.accent}`} id={module.id}>
+              <div class="map-module__aside">
+                <span class="map-module__index">{module.index}</span>
+                <span class="map-module__glyph" aria-hidden="true">{module.glyph}</span>
+                <span class="map-module__subtitle">{module.subtitle}</span>
+              </div>
+              <div class="map-module__main">
+                <header class="map-module__head">
+                  <div>
+                    <span class="eyebrow">Module {module.index}</span>
+                    <h2>{module.title}</h2>
+                    <p>{module.description}</p>
+                  </div>
+                  <div class="map-module__actions">
+                    <a class="btn btn--ink btn--sm" href={withBase(`practice/?module=${module.id}`)}>
+                      专项训练
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href={withBase('/lessons/')}>
+                      全部微课
+                    </a>
+                  </div>
+                </header>
+
+                <div class="map-module__topics">
+                  {module.topics.map((topic) => <span>{topic}</span>)}
+                </div>
+
+                <div class="map-lesson-grid">
+                  {lessons.map((lesson, lessonIndex) => (
+                    <a class="map-lesson-card" href={withBase(`lesson/${lesson.id}/`)}>
+                      <div class="map-lesson-card__top">
+                        <span>微课 {module.index}.{lessonIndex + 1}</span>
+                        <em>{lesson.data.time} 分钟</em>
+                      </div>
+                      <h3>{lesson.data.title}</h3>
+                      <p>{lesson.data.summary}</p>
+                      <div class="map-lesson-card__tags">
+                        <span>{lesson.data.difficulty}</span>
+                        {lesson.data.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}
+                      </div>
+                      <div class="map-lesson-card__bottom">
+                        <span>{lesson.data.exerciseIds.length} 道当堂练习</span>
+                        <i aria-hidden="true">↗</i>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+
+                <footer class="map-module__footer">
+                  <div class="map-tier-bars">
+                    <div>
+                      <span>基础 {counts.basic}</span>
+                      <i><b style={`width:${counts.total ? (counts.basic / counts.total) * 100 : 0}%`}></b></i>
+                    </div>
+                    <div>
+                      <span>中档 {counts.medium}</span>
+                      <i><b style={`width:${counts.total ? (counts.medium / counts.total) * 100 : 0}%`}></b></i>
+                    </div>
+                    <div>
+                      <span>综合 {counts.hard}</span>
+                      <i><b style={`width:${counts.total ? (counts.hard / counts.total) * 100 : 0}%`}></b></i>
+                    </div>
+                  </div>
+                  <span class="map-module__count">{counts.total} 道专项题</span>
+                </footer>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <section class="map-cta">
+        <div>
+          <span class="eyebrow eyebrow--gold">Not sure where to start?</span>
+          <h2>先测一次，再按地图走。</h2>
+          <p>诊断会标出你当前最薄弱的模块，并给出 7 天修复顺序。</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href={withBase('/diagnose/')}>开始诊断</a>
+          <a class="btn btn--light" href={withBase('/progress/')}>看我的掌握度</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

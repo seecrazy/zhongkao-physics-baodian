@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title="页面没有找到" description="这个页面不存在，回到首页继续训练。" noindex>
+  <div class="page-shell">
+    <div class="container">
+      <div class="not-found">
+        <div class="not-found__stamp" aria-hidden="true">404</div>
+        <span class="eyebrow">Page not found</span>
+        <h1>这道题不在卷面上。</h1>
+        <p>你访问的页面可能已经移动，或者链接写错了。回到主场，从诊断或知识地图继续。</p>
+        <div class="btn-row">
+          <a class="btn btn--ink" href={withBase('/')}>回到首页</a>
+          <a class="btn btn--ghost" href={withBase('/map/')}>打开知识地图</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

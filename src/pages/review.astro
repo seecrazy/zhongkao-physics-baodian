@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReviewApp from '../components/ReviewApp';
+import { QUESTIONS } from '../data/questions';
+import { renderQuestionViews } from '../lib/math';
+import { withBase } from '../lib/paths';
+
+const questions = renderQuestionViews(QUESTIONS);
+---
+
+<BaseLayout
+  title="错题本"
+  description="按 1、3、7、21、45 天间隔复习错题，记录错因、重做题目并安排下一次复习。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>错题本</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Mistake review</span>
+          <h1>错题不是收藏，<br />是下一次要重做的事。</h1>
+          <p class="page-hero__lead">
+            自动收集训练和模考中未拿满分的题，按 1、3、7、21、45 天的节奏安排复习。
+            每次重做后判断掌握程度，别让同一类错误反复出现。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>先重做，再看解析</strong>
+          错因标签不是给错误贴标签，而是为了找到最省力的修复动作。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <ReviewApp questions={questions} baseUrl={withBase('/')} client:load />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+
+const pagefindPath = withBase('/pagefind/');
+---
+
+<BaseLayout
+  title="全站搜索"
+  description="搜索中考物理满分宝典中的微课、公式、题目、路线与学习说明。"
+  noindex
+>
+  <div class="page-shell search-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>全站搜索</span>
+      </nav>
+
+      <header class="search-hero">
+        <span class="eyebrow">Search the field notes</span>
+        <h1>搜一个知识点，<br />找到下一步该做什么。</h1>
+        <p>可以搜索“阿基米德原理”“欧姆定律”“凸透镜成像”“错题复习”等关键词，结果会覆盖微课、公式和页面说明。</p>
+      </header>
+
+      <div class="search-shell paper-card">
+        <div id="pagefind-search" class="pagefind-ui-host">
+          <div class="search-loading" id="search-status">
+            <span class="search-loading__spinner" aria-hidden="true"></span>
+            正在加载站内搜索…
+          </div>
+        </div>
+        <noscript>
+          <div class="notice">
+            <span class="notice__icon">!</span>
+            <p>站内搜索需要启用 JavaScript。你也可以直接浏览知识地图或公式速查。</p>
+          </div>
+        </noscript>
+      </div>
+
+      <div class="search-shortcuts">
+        <div>
+          <span class="eyebrow">Browse instead</span>
+          <h2>也可以按入口找</h2>
+        </div>
+        <div class="search-shortcut-grid">
+          <a href={withBase('/lessons/')}>
+            <strong>16 节核心微课</strong>
+            <span>按模块补方法与易错点 ↗</span>
+          </a>
+          <a href={withBase('/formulas/')}>
+            <strong>公式速查</strong>
+            <span>公式、适用条件与提醒 ↗</span>
+          </a>
+          <a href={withBase('/map/')}>
+            <strong>知识地图</strong>
+            <span>八大模块的微课与专项题 ↗</span>
+          </a>
+          <a href={withBase('/practice/')}>
+            <strong>专项训练</strong>
+            <span>按模块、难度和题型组题 ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ pagefindPath }}>
+    (() => {
+      const host = document.getElementById('pagefind-search');
+      const status = document.getElementById('search-status');
+      if (!host || !status) return;
+
+      const showError = () => {
+        status.innerHTML =
+          '<div class="search-error"><strong>搜索索引暂不可用</strong><p>开发环境不会生成站内搜索索引。请使用生产构建预览，或先按下方入口浏览内容。</p></div>';
+      };
+
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = pagefindPath + 'pagefind-ui.css';
+      document.head.appendChild(css);
+
+      const script = document.createElement('script');
+      script.src = pagefindPath + 'pagefind-ui.js';
+      script.async = true;
+      script.onload = () => {
+        if (typeof window.PagefindUI !== 'function') {
+          showError();
+          return;
+        }
+        status.remove();
+        new window.PagefindUI({
+          element: host,
+          bundlePath: pagefindPath,
+          showSubResults: true,
+          showImages: false,
+          resetStyles: false,
+          autofocus: true,
+          translations: {
+            placeholder: '搜索公式、微课、题目或训练说明…',
+            clear_search: '清除',
+            load_more: '加载更多结果',
+            search_label: '站内搜索',
+            filters_label: '筛选',
+            zero_results: '没有找到“[SEARCH_TERM]”的结果',
+            many_results: '找到 [COUNT] 条与“[SEARCH_TERM]”相关的结果',
+            one_result: '找到 [COUNT] 条与“[SEARCH_TERM]”相关的结果',
+            total_zero_results: '没有结果',
+            total_one_result: '[COUNT] 条结果',
+            total_many_results: '[COUNT] 条结果',
+            alt_search: '没有找到“[SEARCH_TERM]”。改为展示“[DIFFERENT_TERM]”的结果',
+            search_suggestion: '没有找到“[SEARCH_TERM]”。可以试试这些关键词：',
+            searching: '正在搜索“[SEARCH_TERM]”…',
+            results_label: '搜索结果',
+            keyboard_navigate: '移动',
+            keyboard_select: '选择',
+            keyboard_clear: '清除',
+            keyboard_close: '关闭',
+            keyboard_search: '搜索',
+            error_search: '搜索失败',
+            filter_selected_one: '已选 [COUNT] 项',
+            filter_selected_many: '已选 [COUNT] 项',
+            input_hint: '输入关键词后显示结果',
+            loading: '加载中',
+          },
+        });
+      };
+      script.onerror = showError;
+      document.body.appendChild(script);
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FormulaExplorer, { type FormulaView } from '../components/FormulaExplorer';
+import { FORMULAS, FORMULA_CATEGORIES } from '../data/formulas';
+import { renderMathHtml } from '../lib/math';
+import { withBase } from '../lib/paths';
+
+const formulas: FormulaView[] = FORMULAS.map((formula) => ({
+  id: formula.id,
+  category: formula.category,
+  title: formula.title,
+  formulaHtml: renderMathHtml(formula.formula),
+  plainHtml: renderMathHtml(formula.plain),
+  conditionHtml: renderMathHtml(formula.condition),
+  cautionHtml: formula.caution ? renderMathHtml(formula.caution) : undefined,
+}));
+---
+
+<BaseLayout
+  title="公式速查"
+  description="中考物理公式速查：声光、热学、密度、力学、压强浮力、功与机械、电学、电与磁的核心公式、适用条件与易错提醒。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>公式速查</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Formula desk</span>
+          <h1>公式先看条件，<br />再谈“套进去”。</h1>
+          <p class="page-hero__lead">
+            把常用公式、适用前提和最容易错的细节放在一起。考场上真正拉开差距的，
+            往往不是记不记得公式，而是有没有在正确的条件下使用它。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>{FORMULAS.length} 条公式与结论</strong>
+          速查不是小抄。建议先自己回忆，再展开核对；看到“易错提醒”时，回想一道自己错过的题。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <FormulaExplorer formulas={formulas} categories={[...FORMULA_CATEGORIES]} client:load />
+      </div>
+
+      <div class="formula-note-row">
+        <div class="callout">
+          <strong>如何使用这份速查</strong>
+          <p>先按分类找出不熟的公式，再遮住“适用条件”自己复述。能说出条件，才说明真正掌握。</p>
+        </div>
+        <div class="callout callout--red">
+          <strong>公式不能代替推理</strong>
+          <p>受力题要先画图，电路题要先判断串并联，计算题最后要检查单位与数量级是否合理。</p>
+        </div>
+      </div>
+
+      <div class="formula-bottom-cta">
+        <p>想验证自己是不是“会用”，去做一组对应模块的题。</p>
+        <a class="btn btn--ink" href={withBase('/practice/')}>进入专项训练 ↗</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

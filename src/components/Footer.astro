@@ -1,0 +1,67 @@
+---
+import { FOOTER_LINKS, SITE } from '../data/site';
+import { MODULES } from '../data/modules';
+import { withBase } from '../lib/paths';
+
+const year = new Date().getFullYear();
+const primaryLinks = FOOTER_LINKS.slice(0, 4);
+const secondaryLinks = FOOTER_LINKS.slice(4);
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <span class="brand-mark brand-mark--footer" aria-hidden="true">
+          <span class="brand-mark__char">满</span>
+          <span class="brand-mark__dot"></span>
+        </span>
+        <div>
+          <strong>{SITE.name}</strong>
+          <span>ZHONGKAO PHYSICS FIELD NOTES</span>
+        </div>
+      </div>
+      <p>
+        满分不是把每一道题都做出来，而是把该拿的分稳稳拿住。诊断、训练、复盘、模考，每一步都算数。
+      </p>
+      <div class="footer-stamp" aria-hidden="true">
+        <span>满分</span>
+        <span>训练</span>
+      </div>
+    </div>
+
+    <div class="footer-column">
+      <h2>开始训练</h2>
+      {
+        primaryLinks.map((link) => (
+          <a href={withBase(link.href)}>{link.label}</a>
+        ))
+      }
+    </div>
+
+    <div class="footer-column">
+      <h2>学习与记录</h2>
+      {
+        secondaryLinks.map((link) => (
+          <a href={withBase(link.href)}>{link.label}</a>
+        ))
+      }
+    </div>
+
+    <div class="footer-column footer-column--modules">
+      <h2>八大模块</h2>
+      <div class="footer-module-list">
+        {
+          MODULES.map((module) => (
+            <a href={`${withBase('/map')}#${module.id}`}>{module.title}</a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {SITE.name} · 自编训练内容，仅用于学习交流</p>
+    <p>{SITE.disclaimer}</p>
+  </div>
+</footer>

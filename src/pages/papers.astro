@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MOCK_PAPER, computedPaperTotal, paperQuestionIds } from '../data/papers';
+import { withBase } from '../lib/paths';
+
+const ids = paperQuestionIds(MOCK_PAPER);
+const total = computedPaperTotal(MOCK_PAPER);
+const sections = MOCK_PAPER.sections.map((section) => ({
+  ...section,
+  count: section.questionIds.length,
+  points: section.questionIds.reduce(
+    (sum, id) => sum + (section.pointsByQuestion[id] ?? 0),
+    0,
+  ),
+}));
+const objectiveCount = MOCK_PAPER.sections
+  .filter((section) => section.id === 'choice' || section.id === 'fill')
+  .reduce((sum, section) => sum + section.questionIds.length, 0);
+const solveCount = ids.length - objectiveCount;
+---
+
+<BaseLayout
+  title="模考与真题"
+  description="中考物理限时仿真卷与真题使用说明：25 题、90 分钟、100 分制，客观题自动判分，实验与计算题按评分点自评。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>模考与真题</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Exam room</span>
+          <h1>平时会做，<br />考场上也要做对。</h1>
+          <p class="page-hero__lead">
+            限时卷的价值不是“押题”，而是检验你在真实时间压力下的取舍、检查与输出。
+            交卷后看分数，更要看时间、模块和错误类型。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>首版：1 套原创仿真卷</strong>
+          我们不把自编题包装成“历年真题”。真题专区会在标注年份、地区和来源后开放。
+        </aside>
+      </header>
+
+      <section class="paper-feature-section">
+        <div class="paper-feature paper-feature--available">
+          <div class="paper-feature__cover">
+            <div class="paper-feature__cover-top">
+              <span>中考物理 · 限时仿真</span>
+              <em>PAPER 01</em>
+            </div>
+            <div class="paper-feature__cover-title">
+              <strong>满分冲刺<br />通用仿真卷</strong>
+              <span>（一）</span>
+            </div>
+            <div class="paper-feature__cover-stats">
+              <div><strong>{ids.length}</strong><span>道题</span></div>
+              <div><strong>{total}</strong><span>分</span></div>
+              <div><strong>{MOCK_PAPER.durationMinutes}</strong><span>分钟</span></div>
+            </div>
+            <div class="paper-feature__cover-stamp" aria-hidden="true">限时</div>
+          </div>
+
+          <div class="paper-feature__body">
+            <div class="paper-feature__head">
+              <div>
+                <span class="tag tag--gold">原创精编 · 可立即作答</span>
+                <h2>{MOCK_PAPER.title}</h2>
+                <p>{MOCK_PAPER.intro}</p>
+              </div>
+            </div>
+
+            <div class="paper-feature__sections">
+              {sections.map((section) => (
+                <div class="paper-feature__section-row">
+                  <div>
+                    <strong>{section.title}</strong>
+                    <span>{section.count} 道题</span>
+                  </div>
+                  <em>{section.points} 分</em>
+                </div>
+              ))}
+            </div>
+
+            <div class="paper-feature__features">
+              <div>
+                <span>01</span>
+                <strong>自动保存计时</strong>
+                <p>中途离开不停止计时，作答答案保存在本机。</p>
+              </div>
+              <div>
+                <span>02</span>
+                <strong>客观题即时判分</strong>
+                <p>{ids.length - solveCount} 道选择填空交卷后自动计算。</p>
+              </div>
+              <div>
+                <span>03</span>
+                <strong>实验与计算题评分点自评</strong>
+                <p>{solveCount} 道实验与计算题按步骤和结论给自己打分。</p>
+              </div>
+              <div>
+                <span>04</span>
+                <strong>完整模考报告</strong>
+                <p>模块得分、错题清单与 {MOCK_PAPER.totalScore} 分制折算。</p>
+              </div>
+            </div>
+
+            <div class="paper-feature__actions">
+              <a class="btn btn--ink btn--lg" href={withBase('/mock/')}>
+                进入仿真考场
+                <span class="btn-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="btn btn--ghost" href={withBase('/diagnose/')}>先做诊断</a>
+            </div>
+            <p class="form-note">本站题目为原创精编，不冒充历年真题；满分是训练目标，不构成考试结果承诺。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="paper-real-section">
+        <div class="paper-real-copy">
+          <span class="eyebrow eyebrow--gold">Real exam papers</span>
+          <h2>真题专区：宁缺毋滥</h2>
+          <p>
+            历年真题需要准确标注来源、年份和地区，并注意版权与排版质量。
+            首版我们不把自编题叫“真题”，也不做无法核验的题库拼凑。
+          </p>
+        </div>
+        <div class="paper-real-panel">
+          <div class="paper-real-status">
+            <span class="tag">规划中</span>
+            <strong>真题使用原则</strong>
+          </div>
+          <ul class="check-list">
+            <li>只收录可核实来源的试卷，并注明地区、年份和考试类型。</li>
+            <li>保留原始分值和说明，不随意改写题干与评分标准。</li>
+            <li>先按地区考情筛选，再用于限时训练，避免盲目刷外省卷。</li>
+            <li>真题报告仍会区分客观题自动判分与实验、计算题自评。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="paper-howto-section">
+        <div class="paper-howto-head">
+          <span class="eyebrow">How to use a mock</span>
+          <h2>一次模考，要用出四次价值</h2>
+          <p>交卷不是结束。真正的提升发生在“复盘—重做—再测”之间。</p>
+        </div>
+        <div class="paper-howto-grid">
+          <div>
+            <span>01</span>
+            <strong>按真实时间完成</strong>
+            <p>中途不查答案、不看解析。遇到卡题按预设止损线跳过。</p>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>交卷后先算分</strong>
+            <p>实验与计算题按评分点自评，步骤缺失和单位遗漏都要扣分。</p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>把错题归因</strong>
+            <p>概念、计算、审题、表达、策略，五类错因对应不同修复动作。</p>
+          </div>
+          <div>
+            <span>04</span>
+            <strong>隔两天再重做</strong>
+            <p>不是重看解析，而是重新完整作答，确认真正会做。</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="paper-final-cta">
+        <div>
+          <span class="eyebrow">Ready?</span>
+          <h2>现在，给自己一次完整的考场模拟。</h2>
+          <p>强提醒：开始后会连续计时，请先准备好草稿纸和安静环境。</p>
+        </div>
+        <a class="btn btn--gold btn--lg" href={withBase('/mock/')}>开始 90 分钟模考 ↗</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

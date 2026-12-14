@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PracticeApp from '../components/PracticeApp';
+import { QUESTIONS } from '../data/questions';
+import { renderQuestionViews } from '../lib/math';
+import { withBase } from '../lib/paths';
+
+const questions = renderQuestionViews(QUESTIONS);
+const basicCount = QUESTIONS.filter((question) => question.tier === 'basic').length;
+const mediumCount = QUESTIONS.filter((question) => question.tier === 'medium').length;
+const hardCount = QUESTIONS.filter((question) => question.tier === 'hard').length;
+---
+
+<BaseLayout
+  title="专项训练"
+  description="按模块、难度和题型组合专项训练，客观题自动判分，实验与计算题按评分点自评，错题自动归档。"
+>
+  <div class="page-shell practice-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>专项训练</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Targeted practice</span>
+          <h1>别刷一整套。<br />刷你真正不稳的那一块。</h1>
+          <p class="page-hero__lead">
+            按模块、难度、题型自由组题。每一题都能即时判分，实验与计算题按评分点自评，
+            做错的题会自动进入错题本，按间隔复习重新出现。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>{QUESTIONS.length} 道题 · 三种训练层级</strong>
+          基础 {basicCount} 道 · 中档 {mediumCount} 道 · 综合 {hardCount} 道。所有题目为原创精编，不冒充历年真题。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <PracticeApp questions={questions} baseUrl={withBase('/')} client:load />
+      </div>
+
+      <div class="practice-page-notes">
+        <div class="callout">
+          <strong>一次只练一个小目标</strong>
+          <p>如果你正在补“欧姆定律动态电路”，就不要同时混入浮力和热值计算。专项训练优先建立稳定模型，混合训练再练切换。</p>
+        </div>
+        <div class="callout callout--red">
+          <strong>错题要“重做”，不是“重看”</strong>
+          <p>做完题后先看自己卡在哪一步，再决定是概念、计算、审题、表达还是策略问题。错因越具体，下一次越容易改。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

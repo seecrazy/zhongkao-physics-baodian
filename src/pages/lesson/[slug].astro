@@ -1,0 +1,193 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LessonPracticeApp from '../../components/LessonPracticeApp';
+import { MODULES, getModule } from '../../data/modules';
+import { getQuestions } from '../../data/questions';
+import { renderQuestionViews } from '../../lib/math';
+import { withBase } from '../../lib/paths';
+import type { LessonMeta } from '../../data/types';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  return lessons.map((lesson) => ({
+    params: { slug: lesson.id },
+    props: { lesson },
+  }));
+}
+
+const { lesson } = Astro.props;
+const { Content } = await render(lesson);
+const module = getModule(lesson.data.moduleId);
+const allLessons = await getCollection('lessons');
+const sorted = allLessons.sort((a, b) => {
+  const moduleA = MODULES.findIndex((item) => item.id === a.data.moduleId);
+  const moduleB = MODULES.findIndex((item) => item.id === b.data.moduleId);
+  return moduleA === moduleB ? a.data.order - b.data.order : moduleA - moduleB;
+});
+const currentIndex = sorted.findIndex((item) => item.id === lesson.id);
+const previous = currentIndex > 0 ? sorted[currentIndex - 1] : null;
+const next = currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null;
+const exerciseQuestions = renderQuestionViews(getQuestions(lesson.data.exerciseIds));
+const lessonMeta: LessonMeta = {
+  slug: lesson.id,
+  title: lesson.data.title,
+  moduleId: lesson.data.moduleId,
+  order: lesson.data.order,
+  summary: lesson.data.summary,
+  goal: lesson.data.goal,
+  time: lesson.data.time,
+  difficulty: lesson.data.difficulty,
+  tags: lesson.data.tags,
+  prerequisites: lesson.data.prerequisites,
+  exerciseIds: lesson.data.exerciseIds,
+  keyPoints: lesson.data.keyPoints,
+  pitfalls: lesson.data.pitfalls,
+  checks: lesson.data.checks,
+};
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: lessonMeta.title,
+  description: lessonMeta.summary,
+  inLanguage: 'zh-CN',
+  isAccessibleForFree: true,
+  articleSection: module.title,
+  about: lessonMeta.tags,
+};
+---
+
+<BaseLayout title={lessonMeta.title} description={lessonMeta.summary}>
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <div class="page-shell lesson-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <a href={withBase('/lessons/')}>核心微课</a>
+        <span>/</span>
+        <span>{module.title}</span>
+      </nav>
+
+      <header class="lesson-hero">
+        <div class="lesson-hero__copy">
+          <div class="lesson-hero__meta">
+            <span class="tag tag--gold">{module.title}</span>
+            <span class="tag">{lessonMeta.difficulty}</span>
+            <span>{lessonMeta.time} 分钟</span>
+            <span>{lessonMeta.exerciseIds.length} 道当堂练习</span>
+          </div>
+          <h1>{lessonMeta.title}</h1>
+          <p>{lessonMeta.summary}</p>
+          <div class="lesson-goal">
+            <span>本节目标</span>
+            <strong>{lessonMeta.goal}</strong>
+          </div>
+        </div>
+        <div class="lesson-hero__stamp" aria-hidden="true">
+          <span>第 {String(currentIndex + 1).padStart(2, '0')} 课</span>
+          <strong>{module.index}</strong>
+          <small>{module.title}</small>
+        </div>
+      </header>
+
+      <div class="lesson-layout">
+        <article class="lesson-article paper-card">
+          <div class="prose lesson-prose">
+            <Content />
+          </div>
+
+          <section class="lesson-checks">
+            <div class="lesson-checks__head">
+              <span class="eyebrow">30-second check</span>
+              <h2>做完题，再问自己这四个问题</h2>
+            </div>
+            <ol>
+              {lessonMeta.checks.map((check, index) => (
+                <li>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <p>{check}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="lesson-exercises" id="practice">
+            <div class="lesson-exercises__head">
+              <div>
+                <span class="eyebrow">Checkpoint</span>
+                <h2>当堂练习</h2>
+              </div>
+              <p>先遮住答案独立完成。实验与计算题对照评分点自评，做完最后一题记录本节完成。</p>
+            </div>
+            <LessonPracticeApp
+              questions={exerciseQuestions}
+              baseUrl={withBase('/')}
+              slug={lessonMeta.slug}
+              title={lessonMeta.title}
+              client:visible
+            />
+          </section>
+
+          <nav class="lesson-pagination" aria-label="微课翻页">
+            {previous ? (
+              <a class="lesson-pagination__link" href={withBase(`lesson/${previous.id}/`)}>
+                <span>上一课</span>
+                <strong>{previous.data.title}</strong>
+              </a>
+            ) : (
+              <span class="lesson-pagination__placeholder"></span>
+            )}
+            {next ? (
+              <a class="lesson-pagination__link lesson-pagination__link--next" href={withBase(`lesson/${next.id}/`)}>
+                <span>下一课</span>
+                <strong>{next.data.title}</strong>
+              </a>
+            ) : (
+              <span class="lesson-pagination__placeholder"></span>
+            )}
+          </nav>
+        </article>
+
+        <aside class="lesson-sidebar">
+          <div class="lesson-sidebar__card">
+            <span class="eyebrow eyebrow--gold">Key points</span>
+            <h2>本节必须记住</h2>
+            <ul class="lesson-keypoints">
+              {lessonMeta.keyPoints.map((point) => <li>{point}</li>)}
+            </ul>
+          </div>
+
+          <div class="lesson-sidebar__card lesson-sidebar__card--red">
+            <span class="eyebrow">Pitfalls</span>
+            <h2>最容易错在哪里</h2>
+            <ul class="lesson-pitfalls">
+              {lessonMeta.pitfalls.map((pitfall) => <li>{pitfall}</li>)}
+            </ul>
+          </div>
+
+          <div class="lesson-sidebar__card">
+            <span class="eyebrow">Before this lesson</span>
+            <h2>前置知识</h2>
+            <div class="tag-row">
+              {lessonMeta.prerequisites.map((item) => <span class="tag">{item}</span>)}
+            </div>
+            <div class="lesson-sidebar__links">
+              <a href={`${withBase('/map/')}#${module.id}`}>回到模块地图 ↗</a>
+              <a href={withBase('/formulas/')}>公式速查 ↗</a>
+              <a href={withBase('/review/')}>错题本 ↗</a>
+            </div>
+          </div>
+
+          <div class="lesson-sidebar__toc">
+            <span>本课节奏</span>
+            <div><i>01</i><p>读方法，理解为什么</p></div>
+            <div><i>02</i><p>看例题，记住标准步骤</p></div>
+            <div><i>03</i><p>做练习，暴露真实问题</p></div>
+            <div><i>04</i><p>用 30 秒检查收尾</p></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

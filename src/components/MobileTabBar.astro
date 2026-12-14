@@ -1,0 +1,26 @@
+---
+import { MOBILE_NAV_ITEMS } from '../data/site';
+import { isPathActive, stripBase, withBase } from '../lib/paths';
+
+const currentPath = stripBase(Astro.url.pathname);
+---
+
+<nav class="mobile-tabbar" aria-label="快捷导航" data-pagefind-ignore>
+  {
+    MOBILE_NAV_ITEMS.map((item) => {
+      const active = item.href === '/' ? currentPath === '/' : isPathActive(currentPath, item.href);
+      return (
+        <a
+          class:list={['tabbar-link', { 'is-active': active }]}
+          href={withBase(item.href)}
+          aria-current={active ? 'page' : undefined}
+        >
+          <span class="tabbar-icon" aria-hidden="true">
+            {item.glyph}
+          </span>
+          <span>{item.label}</span>
+        </a>
+      );
+    })
+  }
+</nav>

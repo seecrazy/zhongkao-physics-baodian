@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="中考物理满分宝典">
+  <rect width="64" height="64" rx="14" fill="#102a43"/>
+  <rect x="10" y="10" width="44" height="44" rx="8" fill="none" stroke="#b07a3c" stroke-width="2.5"/>
+  <path d="M18 23h28M18 32h20M18 41h14" stroke="#b07a3c" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <text x="36" y="43" text-anchor="middle" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="28" font-weight="700" fill="#f7f4ec">满</text>
+  <circle cx="47" cy="47" r="7" fill="#c94b3c"/>
+  <path d="m44 47 2 2 4-5" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

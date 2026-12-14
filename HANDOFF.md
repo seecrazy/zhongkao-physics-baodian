@@ -1,0 +1,201 @@
+# 维护与交接手册 — 中考物理满分宝典
+
+## 1. 一分钟了解
+
+- **这是什么**：面向中考物理的静态学习站，Astro 7 + React 19 岛 + MDX + KaTeX + Pagefind，无后端、无登录。
+- **数据在哪**：全部在浏览器 `localStorage`（键前缀 `zkwl:`），支持 JSON 备份。
+- **部署方式**：GitHub Actions（`.github/workflows/deploy.yml`）推送到 `main` 自动构建部署到 GitHub Pages。
+- **四份文档**：`DESIGN.md`（视觉与规范）、`PROGRESS.md`（进度与验证）、`README.md`（对外说明）、本文件（维护手册）。
+
+## 2. 快速开始
+
+```bash
+npm install
+npm run dev        # http://localhost:4321/
+```
+
+### 验证命令
+
+```bash
+npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
+npm test           # Vitest：7 文件 / 62 条测试
+npm run build      # 生产构建 + Pagefind 索引
+npm run validate   # check + test + build 一次跑完
+```
+
+本地预览带子路径的生产构建：
+
+```powershell
+$env:BASE_PATH='/zhongkao-physics-baodian/'
+npm run build
+npm run preview    # http://localhost:4321/zhongkao-physics-baodian/
+node scripts/crawl.mjs   # 爬取内部链接，确认无 404
+```
+
+## 3. 部署
+
+### 3.1 GitHub Pages
+
+1. 推送仓库到 GitHub（默认分支 `main`）。
+2. 仓库 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。
+3. 推送后 Actions 自动：`npm ci` → `configure-pages`（读取 `SITE_URL` / `BASE_PATH`）→ `npm run build` → 部署 `dist`。
+
+工作流已写好，无需改动；它通过 `actions/configure-pages` 自动注入站点地址与子路径。
+
+### 3.2 本地模拟项目子路径
+
+```powershell
+$env:SITE_URL='https://username.github.io'
+$env:BASE_PATH='/zhongkao-physics-baodian/'
+npm run build
+```
+
+### 3.3 路由铁律
+
+所有站内链接必须经 `src/lib/paths.ts` 的 `withBase()` 生成。**不要**在组件里写死 `/practice/` 这类绝对路径，否则子路径部署会 404。
+
+## 4. 内容维护
+
+### 4.1 新增一节微课
+
+1. 在 `src/content/lessons/<slug>.mdx` 创建文件，frontmatter 字段：
+
+```yaml
+---
+title: "标题"
+moduleId: "electricity"        # 8 个模块 ID 之一
+order: 4                       # 模块内排序
+summary: "一句话摘要"
+goal: "本节目标"
+time: 15                       # 阅读分钟数
+difficulty: "基础" | "中档" | "综合"
+tags: ["标签"]
+prerequisites: ["前置知识"]
+exerciseIds: ["el-01", "el-02"]   # 必须是真实存在的题 ID
+keyPoints: ["本节必须记住"]
+pitfalls: ["易错点"]
+checks: ["30 秒自检问题"]
+---
+```
+
+2. 正文结构建议：小节标题 → 公式/表格 → 例题 → 「满分提醒」引用块 → 「30 秒检查」。
+3. 公式用 `$...$`（行内）与 `$$...$$`（块级），由 KaTeX 渲染。
+4. 运行 `npm run check && npm test`（内容测试会校验 exerciseIds 存在、模块 ID 合法）。
+
+### 4.2 新增题目
+
+- 训练题：`src/data/questions/<module>.ts`，ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2}`，需填 `lessonId` / `difficulty` / `tier` / `type` / `stem` / `answer` / `explanation` / `hint`，实验与计算题另需 `scoringPoints`。
+- 仿真卷题：`src/data/questions/paper.ts`（`pk-xx`），并在 `src/data/papers.ts` 的 `sections` 中登记 `questionIds` 与 `pointsByQuestion`。
+- 新题必须同步更新 `src/data/__tests__/content.test.ts` 中的数量断言。
+
+### 4.3 修改仿真卷结构
+
+`src/data/papers.ts`：`totalScore`（100）、`durationMinutes`（90）、四个 section（`choice` 12×2 / `fill` 6×3 / `experiment` 4×7 / `calculation` 3×10）。`validatePaper()` 会在测试中校验题号、分值与总分一致性。
+
+### 4.4 修改公式库
+
+`src/data/formulas.ts`：`FORMULA_CATEGORIES`（8 个）与 `FORMULAS`（26 条）。每条含 `formula`（LaTeX）、`condition`（适用条件）、`trap`（易错提醒）。
+
+### 4.5 修改站点文案 / 导航 / 五关方法论
+
+集中在 `src/data/site.ts`（tagline、导航、五关、路线、FAQ）。改这里即可全站生效。
+
+### 4.6 修改视觉
+
+`src/styles/global.css` 的 `:root` 令牌（见 DESIGN.md 第 3 节）。铜色 `--gold: #b07a3c`、电光蓝 `--blue: #35689e`、蓝黑墨 `--ink: #102a43`。改色后请检查焦点环与对比度。
+
+## 5. 数据状态
+
+### 5.1 localStorage 键
+
+| 键 | 内容 |
+| --- | --- |
+| `zkwl:settings:v1` | 分制（80/100/120，默认 100）、学习目标等设置 |
+| `zkwl:progress:v1` | 答题记录、微课完成度、活跃度、模考记录 |
+| `zkwl:mistakes:v1` | 错题与复习调度（1/3/7/21/45 天间隔） |
+| `zkwl:mock-session:v1` | 进行中的模考场（计时、作答、自评） |
+
+另有事件名 `zkwl:data-changed`，组件间通过 `window.dispatchEvent` 同步状态。
+
+### 5.2 备份 / 恢复
+
+- 学习报告页可导出 / 导入 JSON，格式标识 `zhongkao-physics-baodian-backup`。
+- 导入时校验 `format` 与 `version`，不匹配会拒绝，避免覆盖数据。
+- 与姊妹站 `zhongkao-math-baodian`（键前缀 `zkbaodian:`）互不干扰，可同域共存。
+
+### 5.3 存储不可用
+
+`storage.ts` 对 `localStorage` 的读写全部 try/catch，隐私模式或配额超限时降级为内存态，不阻塞练习。
+
+## 6. 测试
+
+```bash
+npm test
+```
+
+| 文件 | 覆盖 |
+| --- | --- |
+| `src/data/__tests__/content.test.ts` | 8 模块、16 微课、60 题、15 诊断题、25 题卷结构、26 条公式 |
+| `src/lib/__tests__/mock.test.ts` | 卷面校验、判分、自评限制、80/100/120 折算 |
+| `src/lib/__tests__/diagnostic.test.ts` | 诊断评分、分层、7 天计划、最弱模块 |
+| `src/lib/__tests__/review.test.ts` | 复习阶段推进与到期计算 |
+| `src/lib/__tests__/progress.test.ts` | 模块掌握度、分制与目标标签 |
+| `src/lib/__tests__/quiz.test.ts` | 物理答案归一化（单位、上下标、LaTeX） |
+| `src/lib/__tests__/date.test.ts` | 日期工具 |
+
+### 改动后必跑
+
+```bash
+npm run check && npm test && BASE_PATH=/zhongkao-physics-baodian/ npm run build
+node scripts/crawl.mjs     # 需先 npm run preview
+```
+
+## 7. 常见问题
+
+### Q1：搜索页提示"索引不可用"？
+
+Pagefind 索引只在 `npm run build` 后生成。开发服务器下属正常现象，构建后预览即可搜索。
+
+### Q2：GitHub Pages 样式 / 脚本 404？
+
+`BASE_PATH` 未设置或链接写死了绝对路径。确认经 `withBase()` 生成，且构建时注入了 `BASE_PATH=/zhongkao-physics-baodian/`（Actions 已自动处理）。
+
+### Q3：刷新模考页面，时间 / 答案还在吗？
+
+在。作答与计时写入 `zkwl:mock-session:v1`，离开页面计时不中断，回来继续。
+
+### Q4：学习数据会丢吗？
+
+只存在本机浏览器。清缓存、换设备、隐私模式都会丢；请定期在学习报告页导出 JSON 备份。
+
+### Q5：为什么模考是 100 分制，却能折算 80 / 120？
+
+仿真卷固定 100 分（24+18+28+30），折算为线性换算，用于适配不同地区卷面展示，不代表各地实际题型结构。
+
+### Q6：`astro check` 提示 `z` deprecated？
+
+来自 Astro 内容集合内置 zod 的弃用提示（warning），非项目代码错误，可忽略。
+
+### Q7：新增微课后页面报错？
+
+检查 frontmatter：`moduleId` 必须是 8 个枚举之一，`exerciseIds` 必须指向真实题 ID，`difficulty` 只能是 `基础 | 中档 | 综合`。
+
+### Q8：填空题判分过严 / 过松？
+
+`src/lib/quiz.ts` 的 `normalizeAnswer()` 负责归一化（单位、上下标、`×`、`Ω`、LaTeX 片段等）。新增答案写法时同步补 `acceptableAnswers` 与测试用例。
+
+## 8. 发布前检查清单
+
+- [ ] `npm run validate` 全绿（check 0 errors / 62 测试通过 / 构建成功）
+- [ ] `node scripts/crawl.mjs` 无 404
+- [ ] 浏览器走一遍：诊断 → 训练 → 模考 → 错题 → 报告
+- [ ] 390 / 768 / 1280 三档宽度无溢出
+- [ ] `public/site.webmanifest`、`favicon.svg` 文案与品牌一致
+- [ ] 四份文档已同步更新
+- [ ] `git status` 干净，已提交
+
+## 9. 当前仓库状态
+
+- 首次提交：全部源码、内容、测试、文档与部署工作流已纳入本地 Git（未推送到远端）。
+- 忽略规则：`node_modules/`、`dist/`、`.astro/`、日志与系统文件（见 `.gitignore`）。
+- 下一步（见 PROGRESS.md「后续计划」）：推送到 GitHub、启用 Pages、按地区补充仿真卷与微课。

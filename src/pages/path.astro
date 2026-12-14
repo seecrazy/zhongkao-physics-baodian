@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FIVE_GATES, ROADMAP_STAGES, START_ROUTES } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const weekPlan = [
+  {
+    day: '周一',
+    title: '诊断 / 复盘',
+    detail: '确认本周最该补的 1–2 个模块，复习到期错题。',
+    minutes: '25 分钟',
+  },
+  {
+    day: '周二',
+    title: '微课 + 基础题',
+    detail: '学一节核心微课，做 3–5 道基础题，保证概念和条件说清楚。',
+    minutes: '30 分钟',
+  },
+  {
+    day: '周三',
+    title: '中档专项',
+    detail: '按题型训练标准步骤，对照得分点检查表达。',
+    minutes: '30 分钟',
+  },
+  {
+    day: '周四',
+    title: '错题重做',
+    detail: '只做错题，不刷新题。遮住答案，独立重做并标出错因。',
+    minutes: '25 分钟',
+  },
+  {
+    day: '周五',
+    title: '综合拆解',
+    detail: '只研究一道综合题的前两问，先拿过程分，不追求全解。',
+    minutes: '30 分钟',
+  },
+  {
+    day: '周六',
+    title: '限时小卷',
+    detail: '45 分钟完成一组混合题，训练时间分配和取舍。',
+    minutes: '45 分钟',
+  },
+  {
+    day: '周日',
+    title: '一周复盘',
+    detail: '统计错因，更新错题本，安排下周任务。休息也计入计划。',
+    minutes: '20 分钟',
+  },
+];
+---
+
+<BaseLayout
+  title="满分路线"
+  description="从诊断、基础清障、中档固化、综合拆解到考场稳定，按五关与目标路线逐步推进中考物理复习。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>满分路线</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">The route to full marks</span>
+          <h1>满分不是冲刺，<br />是五关逐一通过。</h1>
+          <p class="page-hero__lead">
+            基础无盲区、单位零失误、中档有模板、综合能拆解、考场稳输出。
+            每一关都有可检查的出口，知道什么时候该前进，什么时候该回头补。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>先诊断，再选路线</strong>
+          如果你还不确定自己处在哪个阶段，先做 15 分钟诊断。不要因为一次考试分数，就给自己贴上固定标签。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <div class="route-intro-strip">
+          <div>
+            <span>当前目标</span>
+            <strong>不是“多做题”，是“少丢分”</strong>
+          </div>
+          <div>
+            <span>建议节奏</span>
+            <strong>每天 25–45 分钟，一周 5–6 天</strong>
+          </div>
+          <div>
+            <span>通关标准</span>
+            <strong>正确率、稳定性、表达完整度</strong>
+          </div>
+          <a class="btn btn--ink" href={withBase('/diagnose/')}>先做诊断 ↗</a>
+        </div>
+      </div>
+
+      <section class="roadmap-section" id="roadmap">
+        <div class="roadmap-heading">
+          <span class="eyebrow">Roadmap</span>
+          <h2>从“知道”到“考场上做对”</h2>
+          <p>六个阶段是一条循环路：诊断定位、基础清障、中档固化、综合拆解、考场稳定，最后回到复盘。</p>
+        </div>
+        <div class="roadmap-list">
+          {ROADMAP_STAGES.map((stage) => (
+            <article class="roadmap-row reveal">
+              <div class="roadmap-row__number">{stage.number}</div>
+              <div class="roadmap-row__main">
+                <div class="roadmap-row__head">
+                  <div>
+                    <span>{stage.timeframe}</span>
+                    <h3>{stage.title}</h3>
+                  </div>
+                  <a class="text-link" href={withBase(stage.href)}>{stage.cta} ↗</a>
+                </div>
+                <p>{stage.description}</p>
+                <div class="roadmap-row__bottom">
+                  <div class="roadmap-row__deliverables">
+                    {stage.deliverables.map((item) => <span>{item}</span>)}
+                  </div>
+                  <div class="roadmap-row__gate">
+                    <span>通关标志</span>
+                    <strong>{stage.gate}</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="gate-detail-section">
+        <div class="gate-detail-heading">
+          <span class="eyebrow">Five gates</span>
+          <h2>五关，每一关都要有出口</h2>
+          <p>不要把“看过”当“掌握”。每一关都对应一个可以观察的行为标准。</p>
+        </div>
+        <div class="gate-detail-grid">
+          {FIVE_GATES.map((gate) => (
+            <article class="gate-detail-card">
+              <div class="gate-detail-card__top">
+                <span>{gate.number}</span>
+                <i></i>
+              </div>
+              <h3>{gate.title}</h3>
+              <p>{gate.description}</p>
+              <div>{gate.detail}</div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="route-choice-section" id="routes">
+        <div class="route-choice-head">
+          <span class="eyebrow">Choose your route</span>
+          <h2>三条目标路线，不是三个标签</h2>
+          <p>根据当前卷面水平选择起点。路线可以随表现调整，不需要一开始就选“最难”的。</p>
+        </div>
+        <div class="route-choice-grid">
+          {START_ROUTES.map((route) => (
+            <article class={`route-choice-card route-choice-card--${route.accent}`}>
+              <span class="route-choice-card__eyebrow">{route.eyebrow}</span>
+              <h3>{route.title}</h3>
+              <p>{route.description}</p>
+              <ul>
+                {route.focus.map((item) => <li>{item}</li>)}
+              </ul>
+              <div class="route-choice-card__bottom">
+                <span>{route.lesson}</span>
+                <a href={withBase('/diagnose/')}>从诊断开始 ↗</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="week-section">
+        <div class="week-section__head">
+          <span class="eyebrow">A realistic week</span>
+          <h2>一周怎么练，才不会被计划压垮</h2>
+          <p>下面是一份可执行的基线计划。可根据学校作业和考试时间调整，但不要连续多天完全中断。</p>
+        </div>
+        <div class="week-table" role="table" aria-label="一周训练安排">
+          <div class="week-table__row week-table__row--head" role="row">
+            <span role="columnheader">时间</span>
+            <span role="columnheader">任务</span>
+            <span role="columnheader">做什么</span>
+            <span role="columnheader">用时</span>
+          </div>
+          {weekPlan.map((item) => (
+            <div class="week-table__row" role="row">
+              <span role="cell">{item.day}</span>
+              <strong role="cell">{item.title}</strong>
+              <p role="cell">{item.detail}</p>
+              <span role="cell">{item.minutes}</span>
+            </div>
+          ))}
+        </div>
+        <div class="week-note">
+          <span class="notice__icon">i</span>
+          <p>
+            如果当天状态很差，只完成“错题重做”或“看一节微课”也比完全放弃好。
+            稳定的最低行动，比偶尔的完美计划更能带来分数变化。
+          </p>
+        </div>
+      </section>
+
+      <section class="path-cta">
+        <div>
+          <span class="eyebrow eyebrow--gold">Start the route</span>
+          <h2>先找到你的第一关。</h2>
+          <p>诊断会给出最值得先修复的模块，并自动生成一份 7 天计划。</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href={withBase('/diagnose/')}>开始诊断</a>
+          <a class="btn btn--light" href={withBase('/map/')}>打开知识地图</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

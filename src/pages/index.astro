@@ -1,0 +1,415 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeToday from '../components/HomeToday';
+import { FIVE_GATES, METHOD_STEPS, START_ROUTES } from '../data/site';
+import { MODULES } from '../data/modules';
+import { QUESTIONS } from '../data/questions';
+import { FORMULAS } from '../data/formulas';
+import { MOCK_PAPER } from '../data/papers';
+import { withBase } from '../lib/paths';
+
+const lessonEntries = await getCollection('lessons');
+const lessons = lessonEntries
+  .map((lesson) => ({
+    slug: lesson.id,
+    title: lesson.data.title,
+    moduleId: lesson.data.moduleId,
+    time: lesson.data.time,
+  }))
+  .sort((a, b) => {
+    const moduleA = MODULES.findIndex((module) => module.id === a.moduleId);
+    const moduleB = MODULES.findIndex((module) => module.id === b.moduleId);
+    return moduleA === moduleB ? a.title.localeCompare(b.title, 'zh-CN') : moduleA - moduleB;
+  });
+const questionRefs = QUESTIONS.map((question) => ({
+  id: question.id,
+  moduleId: question.moduleId,
+}));
+const mockQuestionCount = MOCK_PAPER.sections.reduce(
+  (total, section) => total + section.questionIds.length,
+  0,
+);
+const moduleQuestionCount = (moduleId: string) =>
+  QUESTIONS.filter((question) => question.moduleId === moduleId).length;
+---
+
+<BaseLayout>
+  <section class="home-hero">
+    <div class="container home-hero__grid">
+      <div class="home-hero__copy reveal">
+        <span class="eyebrow">中考物理 · 满分训练系统</span>
+        <h1>
+          把会的，<br />
+          <span class="hero-accent">写成得分的。</span>
+        </h1>
+        <p class="home-hero__lead">
+          满分不是把每道题都做出来，而是把该拿的分稳稳拿住。
+          用一次诊断找到漏洞，用一条路线补齐概念、实验、计算与考场节奏。
+        </p>
+        <div class="btn-row home-hero__actions">
+          <a class="btn btn--ink btn--lg" href={withBase('/diagnose/')}>
+            开始 15 分钟诊断
+            <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn--ghost btn--lg" href={withBase('/path/')}>
+            先看满分路线
+          </a>
+        </div>
+        <div class="home-hero__meta">
+          <span><i></i>无需注册</span>
+          <span><i></i>学习数据保存在本机</span>
+          <span><i></i>80 / 100 / 120 分制适配</span>
+        </div>
+      </div>
+
+      <div class="home-hero__visual reveal">
+        <div class="hero-paper">
+          <div class="hero-paper__top">
+            <span>中考物理 · 实验记录本</span>
+            <small>NO. 001 / 2026</small>
+          </div>
+          <div class="hero-paper__title">
+            <span>今日训练目标</span>
+            <strong>会的，<br />一分也不丢。</strong>
+          </div>
+          <div class="hero-score-line">
+            <span>满分底盘</span>
+            <strong>100<small>/100</small></strong>
+          </div>
+          <ul class="hero-check-list">
+            <li><span>01</span><strong>概念公式无盲区</strong><em>已过</em></li>
+            <li><span>02</span><strong>单位换算不出错</strong><em>已过</em></li>
+            <li><span>03</span><strong>实验步骤写得全</strong><em>加固中</em></li>
+            <li><span>04</span><strong>综合题分段拿分</strong><em>训练中</em></li>
+          </ul>
+          <div class="hero-paper__footer">
+            <span>PHYSICS · 中考物理</span>
+            <span>把会的，写成得分的。</span>
+          </div>
+          <div class="hero-stamp" aria-hidden="true">
+            <span>满分</span>
+            <span>训练</span>
+          </div>
+        </div>
+        <div class="hero-note hero-note--top">
+          <span class="hero-note__number">01</span>
+          <div>
+            <strong>先定位，再努力</strong>
+            <p>诊断会告诉你，最该先补的三个漏洞。</p>
+          </div>
+        </div>
+        <div class="hero-note hero-note--bottom">
+          <span class="hero-note__seal">稳</span>
+          <div>
+            <strong>每天一个小闭环</strong>
+            <p>学一题 · 做一题 · 复盘一题</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="home-stat-strip reveal">
+        <div>
+          <strong>{QUESTIONS.length}</strong>
+          <span>道原创精编题</span>
+        </div>
+        <div>
+          <strong>{lessons.length}</strong>
+          <span>节核心微课</span>
+        </div>
+        <div>
+          <strong>{MODULES.length}</strong>
+          <span>大知识模块</span>
+        </div>
+        <div>
+          <strong>{FORMULAS.length}</strong>
+          <span>条公式与条件</span>
+        </div>
+        <div>
+          <strong>{mockQuestionCount}</strong>
+          <span>题限时仿真卷</span>
+        </div>
+        <p>一个真正可以执行的训练系统，而不是收藏夹里的“改天再看”。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight home-today-section" id="today">
+    <div class="container">
+      <HomeToday
+        questions={questionRefs}
+        lessons={lessons}
+        baseUrl={withBase('/')}
+        client:load
+      />
+    </div>
+  </section>
+
+  <section class="section home-pain-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-header__copy">
+          <span class="eyebrow">Why points disappear</span>
+          <h2 class="section-title">丢分，往往不是因为“不会”</h2>
+          <p class="section-lead">
+            更多时候，是基础有洞、计算失手、步骤不全，或者在考场上被一道题拖住了节奏。
+            这些都不是靠“再多刷几套”自动解决的。
+          </p>
+        </div>
+        <p class="section-header__aside">
+          先承认问题真实存在，才能停止用“粗心”掩盖可修复的漏洞。
+        </p>
+      </div>
+      <div class="pain-grid">
+        <article class="pain-card reveal">
+          <span class="pain-card__index">01</span>
+          <div class="pain-card__icon" aria-hidden="true">?</div>
+          <h3>基础题“会，但不确定”</h3>
+          <p>公式大概记得，适用条件说不清；单位、方向、正负号一紧张就错。</p>
+          <span class="pain-card__fix">修复：概念 + 条件 + 30 秒检查</span>
+        </article>
+        <article class="pain-card reveal">
+          <span class="pain-card__index">02</span>
+          <div class="pain-card__icon" aria-hidden="true">±</div>
+          <h3>中档题“会，但写不全”</h3>
+          <p>思路有了，步骤跳步；答案对了，依据没写；会做却拿不到过程分。</p>
+          <span class="pain-card__fix">修复：题型模板 + 得分点表达</span>
+        </article>
+        <article class="pain-card reveal">
+          <span class="pain-card__index">03</span>
+          <div class="pain-card__icon" aria-hidden="true">⏱</div>
+          <h3>考场“会，但做不完”</h3>
+          <p>卡在一道题上不肯走，最后会做的题没时间写，检查也来不及。</p>
+          <span class="pain-card__fix">修复：限时训练 + 答题止损线</span>
+        </article>
+      </div>
+      <div class="pain-quote reveal">
+        <span class="pain-quote__mark" aria-hidden="true">“</span>
+        <p>满分能力，不是知道更多难题的解法，而是让已经会的东西，在考场上稳定地变成分数。</p>
+        <span class="pain-quote__seal" aria-hidden="true">稳</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ink home-gates-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-header__copy">
+          <span class="eyebrow">Five gates</span>
+          <h2 class="section-title">通往满分的五道关</h2>
+          <p class="section-lead">
+            不跳过基础去追综合题，也不在基础题上无限重复。五道关按顺序推进，每一关都有可检查的出口。
+          </p>
+        </div>
+        <a class="btn btn--light" href={withBase('/path/')}>查看完整路线 ↗</a>
+      </div>
+      <div class="gate-grid">
+        {FIVE_GATES.map((gate, index) => (
+          <article class="gate-card reveal">
+            <div class="gate-card__top">
+              <span class="gate-card__number">{gate.number}</span>
+              <span class="gate-card__bar"></span>
+              <span class="gate-card__index">0{index + 1}</span>
+            </div>
+            <h3>{gate.title}</h3>
+            <p>{gate.description}</p>
+            <div class="gate-card__detail">{gate.detail}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section home-diagnose-section">
+    <div class="container home-diagnose-grid">
+      <div class="home-diagnose__copy reveal">
+        <span class="eyebrow">Diagnose first</span>
+        <h2 class="section-title">别用“感觉”决定<br />先复习哪一章</h2>
+        <p class="section-lead">
+          15 道题覆盖八大模块与三个难度层级。诊断看正确率、模块表现和错误分布，
+          不制造虚假的分数预测，只回答一个问题：下一步最该补哪里？
+        </p>
+        <div class="diagnose-feature-list">
+          <div>
+            <span>01</span>
+            <strong>模块热区</strong>
+            <p>看清声光、热学、力学、电学各自的真实状态。</p>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>三层表现</strong>
+            <p>基础、中档、综合分别定位，不把时间投错方向。</p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>7 天修复</strong>
+            <p>诊断结束直接生成一周任务，不用再自己排计划。</p>
+          </div>
+        </div>
+        <a class="btn btn--ink" href={withBase('/diagnose/')}>
+          开始诊断
+          <span class="btn-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="diagnose-visual reveal">
+        <div class="diagnose-paper">
+          <div class="diagnose-paper__head">
+            <div>
+              <span>满分诊断报告</span>
+              <strong>模块掌握度</strong>
+            </div>
+            <span class="diagnose-paper__stamp">诊断</span>
+          </div>
+          <div class="diagnose-score-row">
+            <div class="diagnose-score">
+              <strong>78</strong>
+              <span>%</span>
+              <small>正确率</small>
+            </div>
+            <div class="diagnose-tier">
+              <span><i style="width: 92%"></i>基础 92%</span>
+              <span><i style="width: 76%"></i>中档 76%</span>
+              <span><i style="width: 48%"></i>综合 48%</span>
+            </div>
+          </div>
+          <div class="diagnose-modules">
+            <div><span>声与光</span><i><b style="width: 88%"></b></i><em>88%</em></div>
+            <div><span>热与能</span><i><b style="width: 64%"></b></i><em>64%</em></div>
+            <div><span>运动与力</span><i><b style="width: 80%"></b></i><em>80%</em></div>
+            <div><span>压强浮力</span><i><b style="width: 52%"></b></i><em>52%</em></div>
+            <div><span>电学</span><i><b style="width: 40%"></b></i><em>40%</em></div>
+          </div>
+          <div class="diagnose-next">
+            <span>优先修复</span>
+            <strong>电学 · 压强浮力 · 热与能</strong>
+            <small>生成 7 天修复计划</small>
+          </div>
+        </div>
+        <div class="diagnose-float">
+          <span>今天开始</span>
+          <strong>15 分钟</strong>
+          <small>15 道题 · 自动判分</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper home-method-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-header__copy">
+          <span class="eyebrow">Training loop</span>
+          <h2 class="section-title">每次练习，都走完同一个闭环</h2>
+          <p class="section-lead">
+            看懂不等于会做，会做不等于做对，做对不等于考场还能做对。四个动作，让一次练习真正留下东西。
+          </p>
+        </div>
+      </div>
+      <div class="method-steps">
+        {METHOD_STEPS.map((step, index) => (
+          <article class="method-step reveal">
+            <span class="method-step__number">{step.number}</span>
+            <div class="method-step__line"></div>
+            <h3>{step.title}</h3>
+            <p>{step.description}</p>
+            {index < METHOD_STEPS.length - 1 && <span class="method-step__arrow" aria-hidden="true">→</span>}
+          </article>
+        ))}
+      </div>
+      <div class="method-callout reveal">
+        <div>
+          <span class="eyebrow eyebrow--gold">Spaced review</span>
+          <h3>错题不是抄一遍，而是在最该出现的时候再出现</h3>
+          <p>按 1、3、7、21、45 天安排复习，每次重新作答，再判断掌握程度。</p>
+        </div>
+        <a class="btn btn--gold" href={withBase('/review/')}>打开错题本 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section home-routes-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-header__copy">
+          <span class="eyebrow">Choose a route</span>
+          <h2 class="section-title">你现在，最需要哪一步？</h2>
+          <p class="section-lead">
+            不同基础的人，不该用同一种复习顺序。先选一个阶段，再把每天的任务缩小到能完成。
+          </p>
+        </div>
+        <a class="text-link" href={withBase('/path/')}>查看五关与时间安排 ↗</a>
+      </div>
+      <div class="route-grid">
+        {START_ROUTES.map((route) => (
+          <article class={`route-card route-card--${route.accent} reveal`}>
+            <span class="route-card__eyebrow">{route.eyebrow}</span>
+            <h3>{route.title}</h3>
+            <p>{route.description}</p>
+            <ul>
+              {route.focus.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <div class="route-card__footer">
+              <span>{route.lesson}</span>
+              <a class="route-card__arrow" href={withBase('/diagnose/')} aria-label={`选择${route.title}路线并开始诊断`}>
+                ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight home-map-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-header__copy">
+          <span class="eyebrow">Knowledge map</span>
+          <h2 class="section-title">八大模块，一张可以走完的地图</h2>
+          <p class="section-lead">从声与光到电与磁，每个模块都有微课、专项题和掌握度记录。</p>
+        </div>
+        <a class="btn btn--ghost" href={withBase('/map/')}>打开知识地图</a>
+      </div>
+      <div class="home-module-grid">
+        {MODULES.map((module) => (
+          <a class={`home-module home-module--${module.accent} reveal`} href={`${withBase('/map/')}#${module.id}`}>
+            <div class="home-module__top">
+              <span class="home-module__index">{module.index}</span>
+              <span class="home-module__glyph" aria-hidden="true">{module.glyph}</span>
+            </div>
+            <h3>{module.title}</h3>
+            <p>{module.description}</p>
+            <div class="home-module__bottom">
+              <span>{module.lessonSlugs.length} 节微课</span>
+              <span>{moduleQuestionCount(module.id)} 道题</span>
+              <i aria-hidden="true">↗</i>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-final">
+    <div class="container home-final__inner reveal">
+      <div class="home-final__stamp" aria-hidden="true">
+        <span>把会的</span>
+        <span>写成得分</span>
+      </div>
+      <div class="home-final__copy">
+        <span class="eyebrow eyebrow--gold">Your next step</span>
+        <h2>从今天的一道题开始，<br />而不是从焦虑开始。</h2>
+        <p>先诊断，再训练，最后用限时卷验证。你的满分路线，今天就可以开始。</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--gold btn--lg" href={withBase('/diagnose/')}>开始 15 分钟诊断</a>
+        <a class="btn btn--light btn--lg" href={withBase('/mock/')}>直接进入模考</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

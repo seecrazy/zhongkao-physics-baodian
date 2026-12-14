@@ -1,0 +1,18 @@
+{
+  "name": "中考物理满分宝典",
+  "short_name": "满分宝典",
+  "description": "诊断漏洞、补齐实验与计算表达、限时模考，用一条可执行的路径逼近中考物理满分。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

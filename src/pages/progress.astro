@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProgressApp from '../components/ProgressApp';
+import { MODULES } from '../data/modules';
+import { QUESTIONS } from '../data/questions';
+import { withBase } from '../lib/paths';
+
+const lessonEntries = await getCollection('lessons');
+const lessons = lessonEntries
+  .map((lesson) => ({
+    slug: lesson.id,
+    title: lesson.data.title,
+    moduleId: lesson.data.moduleId,
+    time: lesson.data.time,
+  }))
+  .sort((a, b) => {
+    const moduleA = MODULES.findIndex((module) => module.id === a.moduleId);
+    const moduleB = MODULES.findIndex((module) => module.id === b.moduleId);
+    return moduleA - moduleB;
+  });
+const questionRefs = QUESTIONS.map((question) => ({
+  id: question.id,
+  moduleId: question.moduleId,
+}));
+---
+
+<BaseLayout
+  title="学习报告"
+  description="查看学习天数、练习正确率、模块掌握度、诊断与模考记录，并导出本机学习数据备份。"
+  noindex
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>学习报告</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Your learning report</span>
+          <h1>把训练留下痕迹，<br />才知道哪里真的在变好。</h1>
+          <p class="page-hero__lead">
+            学习天数、正确率、模块掌握度、诊断与模考都汇总在这里。
+            所有数据只保存在本机浏览器，可随时导出备份。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>报告不是用来评判你</strong>
+          它只帮助判断：现在最该补哪一块、哪些题要重做、下一次训练怎么安排。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <ProgressApp questions={questionRefs} lessons={lessons} baseUrl={withBase('/')} client:load />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FAQS, FIVE_GATES, SITE } from '../data/site';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout
+  title="关于与说明"
+  description="中考物理满分宝典的设计原则、内容来源、学习数据说明与常见问题。满分是训练目标，不构成考试结果承诺。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>关于与说明</span>
+      </nav>
+
+      <header class="page-hero page-hero--single">
+        <div>
+          <span class="eyebrow">About this site</span>
+          <h1>满分是训练目标，<br />不是一句口号。</h1>
+          <p class="page-hero__lead">
+            {SITE.name}是一个无需登录的静态学习网站：诊断、微课、专项训练、错题复习、公式速查与限时模考，
+            组成一条可执行的训练路径。我们关心的是把会的题写成得分点，而不是制造“看过就会”的错觉。
+          </p>
+        </div>
+      </header>
+
+      <div class="about-layout">
+        <article class="about-main">
+          <section class="about-section">
+            <span class="eyebrow">Why this site</span>
+            <h2>为什么做“满分宝典”</h2>
+            <p>
+              很多同学并不缺资料，缺的是把资料变成分数的顺序：先补什么、每天做多少、错了怎么复盘、
+              什么时候用限时卷验证。这个站点把这些问题拆成一条可执行的最小路径。
+            </p>
+            <div class="about-principles">
+              <div>
+                <span>01</span>
+                <strong>先诊断，再努力</strong>
+                <p>不凭感觉选复习顺序，用真实作答定位漏洞。</p>
+              </div>
+              <div>
+                <span>02</span>
+                <strong>会做，也要会写</strong>
+                <p>实验与计算题按评分点训练表达，不把“答案对”当成满分。</p>
+              </div>
+              <div>
+                <span>03</span>
+                <strong>复现，才算掌握</strong>
+                <p>错题按间隔重新出现，逼自己独立重做。</p>
+              </div>
+              <div>
+                <span>04</span>
+                <strong>考场，是单独的能力</strong>
+                <p>时间分配、取舍和检查，需要单独训练。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="about-section">
+            <span class="eyebrow">Methodology</span>
+            <h2>五关方法论</h2>
+            <p>
+              读题圈条件、画图建模型、写公式带单位、计算估量级、回读检验。
+              它不是五个孤立阶段，而是一个会反复回流的循环。
+            </p>
+            <div class="about-gate-list">
+              {FIVE_GATES.map((gate) => (
+                <div>
+                  <span>{gate.number}</span>
+                  <div>
+                    <strong>{gate.title}</strong>
+                    <p>{gate.description}</p>
+                  </div>
+                  <em>{gate.detail}</em>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section class="about-section">
+            <span class="eyebrow">Content & sources</span>
+            <h2>内容来源与边界</h2>
+            <div class="about-copy-grid">
+              <div>
+                <h3>原创精编，不冒充真题</h3>
+                <p>
+                  首版 60 道训练题与 25 道仿真卷题目均为站点自编或改编训练题，侧重诊断与训练，不声称是历年真题。
+                  后续扩展真题时会标注年份、地区和来源，并遵守相应版权要求。
+                </p>
+              </div>
+              <div>
+                <h3>全国通用核心内容</h3>
+                <p>
+                  知识范围按全国中考物理核心内容设计，覆盖声光、热学、力学、电学与磁学。
+                  不同地区教材、题型和分值存在差异，请以所在地区教材、考试说明和学校要求为准。
+                </p>
+              </div>
+              <div>
+                <h3>不承诺考试结果</h3>
+                <p>
+                  任何训练都不能保证中考满分。最终成绩取决于基础、练习质量、考场状态、试卷难度和临场发挥。
+                  本站提供的是训练路径与反馈工具，不是结果承诺。
+                </p>
+              </div>
+              <div>
+                <h3>80 / 100 / 120 分制</h3>
+                <p>
+                  诊断按正确率评分，不依赖卷面总分；仿真卷按 100 分制命题，选择其他分制时报告会同时显示折算分。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="about-section">
+            <span class="eyebrow">Privacy & data</span>
+            <h2>学习数据在哪里</h2>
+            <p>
+              本站没有后端账号系统。学习记录、错题、模考与设置保存在当前浏览器的
+              <strong> localStorage </strong>
+              中，不会上传到服务器。清理浏览器数据、换浏览器或换设备后不会自动同步。
+            </p>
+            <div class="about-data-panel">
+              <div>
+                <strong>不会收集什么</strong>
+                <p>姓名、手机号、学校、考试账号等个人身份信息都不会被要求填写，也不会被收集。</p>
+              </div>
+              <div>
+                <strong>你需要自己备份</strong>
+                <p>请在学习报告页定期导出 JSON 备份。换设备前先导入备份，再继续学习。</p>
+              </div>
+              <div>
+                <strong>部署方式</strong>
+                <p>站点为静态文件，可以部署到 GitHub Pages。页面内容不依赖实时服务器。</p>
+              </div>
+            </div>
+            <a class="text-link" href={withBase('/progress/')}>前往学习报告导出备份 ↗</a>
+          </section>
+
+          <section class="about-section about-faq">
+            <span class="eyebrow">FAQ</span>
+            <h2>常见问题</h2>
+            <div class="faq-list">
+              {FAQS.map((faq) => (
+                <details class="faq-item">
+                  <summary>{faq.q}</summary>
+                  <p>{faq.a}</p>
+                </details>
+              ))}
+              <details class="faq-item">
+                <summary>适合什么基础的学生？</summary>
+                <p>
+                  基础薄弱的学生可以从“先止损”路线开始，先补概念与公式；中档稳定的学生主攻实验表达、计算步骤与时间；
+                  已经接近高分的学生可用综合拆解与限时卷做最后一公里训练。建议先做诊断，不凭标签选路线。
+                </p>
+              </details>
+              <details class="faq-item">
+                <summary>为什么实验题和计算题需要自评？</summary>
+                <p>
+                  物理解答题的得分取决于画图、公式、代入、单位与结论，静态网站无法可靠地自动判断。
+                  因此客观题自动判分，实验与计算题展示参考答案和评分点，由你按实际作答自评。自评越诚实，报告越有用。
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="about-section">
+            <span class="eyebrow">Version</span>
+            <h2>版本说明</h2>
+            <p>首版发布于 2026 年 12 月。包含 16 节微课、60 道精编训练题、25 道模考题、26 条公式、15 题诊断、7 天修复计划、间隔复习与 1 套 100 分制仿真卷。</p>
+            <p class="muted">如果你想基于本项目建设自己的训练站，请保留内容来源与免责声明，并替换为你拥有使用权的题目。</p>
+          </section>
+        </article>
+
+        <aside class="about-side">
+          <div class="about-side-card">
+            <span class="brand-mark" aria-hidden="true">
+              <span class="brand-mark__char">满</span>
+              <span class="brand-mark__dot"></span>
+            </span>
+            <h2>{SITE.name}</h2>
+            <p>{SITE.tagline}</p>
+            <span class="footer-stamp about-stamp" aria-hidden="true">
+              <span>把会的</span>
+              <span>写成得分</span>
+            </span>
+          </div>
+          <nav class="about-side-nav" aria-label="关于页快捷入口">
+            <a href={withBase('/path/')}>满分路线 <span>↗</span></a>
+            <a href={withBase('/map/')}>知识地图 <span>↗</span></a>
+            <a href={withBase('/diagnose/')}>满分诊断 <span>↗</span></a>
+            <a href={withBase('/progress/')}>学习报告 <span>↗</span></a>
+            <a href={withBase('/search/')}>全站搜索 <span>↗</span></a>
+          </nav>
+          <p class="about-side-note">{SITE.disclaimer}</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

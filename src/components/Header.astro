@@ -1,0 +1,119 @@
+---
+import { NAV_ITEMS } from '../data/site';
+import { isPathActive, stripBase, withBase } from '../lib/paths';
+
+const currentPath = stripBase(Astro.url.pathname);
+---
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="nav-shell">
+    <a class="brand" href={withBase('/')}>
+      <span class="brand-mark" aria-hidden="true">
+        <span class="brand-mark__char">满</span>
+        <span class="brand-mark__dot"></span>
+      </span>
+      <span class="brand-type">
+        <strong>中考物理满分宝典</strong>
+        <small>ZHONGKAO PHYSICS</small>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {
+        NAV_ITEMS.map((item) => {
+          const active = isPathActive(currentPath, item.href);
+          return (
+            <a
+              class:list={['nav-link', { 'is-active': active }]}
+              href={withBase(item.href)}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <a class="icon-button search-link" href={withBase('/search')} aria-label="全站搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+      </a>
+      <a class="btn btn--ink btn--sm nav-cta" href={withBase('/diagnose')}>
+        开始诊断
+        <span class="btn-arrow" aria-hidden="true">↗</span>
+      </a>
+      <button
+        class="icon-button menu-toggle"
+        type="button"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-site-menu"
+        data-menu-toggle
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-site-menu" data-mobile-menu hidden>
+    <nav aria-label="移动端导航">
+      {
+        NAV_ITEMS.map((item) => {
+          const active = isPathActive(currentPath, item.href);
+          return (
+            <a
+              class:list={['mobile-nav-link', { 'is-active': active }]}
+              href={withBase(item.href)}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          );
+        })
+      }
+      <a class="mobile-nav-link" href={withBase('/progress')}>学习报告</a>
+      <a class="mobile-nav-link" href={withBase('/about')}>关于与说明</a>
+      <a class="mobile-nav-link" href={withBase('/search')}>全站搜索</a>
+      <a class="btn btn--gold mobile-menu-cta" href={withBase('/diagnose')}>
+        开始 15 分钟诊断
+      </a>
+    </nav>
+    <p class="mobile-menu-note">无需登录 · 学习数据保存在本机</p>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+
+  const setMenuOpen = (open: boolean) => {
+    if (!toggle || !menu) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    menu.hidden = !open;
+    document.body.classList.toggle('menu-open', open);
+  };
+
+  toggle?.addEventListener('click', () => {
+    setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  menu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenuOpen(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 980) setMenuOpen(false);
+  });
+</script>
