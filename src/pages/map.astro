@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MODULES } from '../data/modules';
 import { QUESTIONS } from '../data/questions';
+import { moduleTopicCounts } from '../data/topics';
 import { withBase } from '../lib/paths';
 
 const lessonEntries = await getCollection('lessons');
@@ -24,6 +25,14 @@ const tierCounts = (moduleId: string) => {
     total: questions.length,
   };
 };
+
+const topicCoverage = (moduleId: (typeof MODULES)[number]['id']) =>
+  moduleTopicCounts(moduleId, QUESTIONS);
+
+const coveredTopics = MODULES.flatMap((module) => topicCoverage(module.id)).filter(
+  (item) => item.count > 0,
+).length;
+const totalTopics = MODULES.reduce((sum, module) => sum + module.topics.length, 0);
 ---
 
 <BaseLayout
@@ -48,8 +57,8 @@ const tierCounts = (moduleId: string) => {
           </p>
         </div>
         <aside class="page-hero__aside">
-          <strong>16 节微课 · 60 道精编题</strong>
-          每个模块都有“学—练—查”的入口。建议按掌握度低的模块优先，而不是按页码顺序硬刷。
+          <strong>18 节微课 · 109 道精编题 · {totalTopics} 个知识点</strong>
+          每个知识点都有对应练习（当前覆盖 {coveredTopics}/{totalTopics}）。建议按掌握度低的模块优先，而不是按页码顺序硬刷。
         </aside>
       </header>
 
@@ -99,7 +108,22 @@ const tierCounts = (moduleId: string) => {
                 </header>
 
                 <div class="map-module__topics">
-                  {module.topics.map((topic) => <span>{topic}</span>)}
+                  {topicCoverage(module.id).map(({ topic, count }) => (
+                    <a
+                      href={withBase(
+                        `practice/?module=${module.id}&topic=${encodeURIComponent(topic)}`,
+                      )}
+                      class={count > 0 ? 'is-covered' : 'is-missing'}
+                      title={
+                        count > 0
+                          ? `按「${topic}」开始专项训练`
+                          : `「${topic}」暂无对应练习`
+                      }
+                    >
+                      {topic}
+                      <em>{count > 0 ? `${count} 题` : '待补'}</em>
+                    </a>
+                  ))}
                 </div>
 
                 <div class="map-lesson-grid">

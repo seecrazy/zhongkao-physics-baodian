@@ -6,6 +6,7 @@ import { FORMULAS, FORMULA_CATEGORIES } from '../formulas';
 import { MODULES } from '../modules';
 import { MOCK_PAPER, paperQuestionIds } from '../papers';
 import { ALL_QUESTIONS, QUESTIONS, QUESTION_MAP, questionCountByTier, questionsByModule } from '../questions';
+import { TOPIC_BY_QUESTION, TOPIC_IDS, TOPICS, topicModuleId } from '../topics';
 import { maxPaperScore, validatePaper } from '../../lib/mock';
 
 const lessonDir = path.resolve('src/content/lessons');
@@ -15,11 +16,11 @@ const lessonFiles = fs
   .map((file) => file.replace(/\.mdx$/, ''));
 
 describe('学习模块与微课', () => {
-  it('八个模块与十六节微课一一对应', () => {
+  it('八个模块与十八节微课一一对应', () => {
     expect(MODULES).toHaveLength(8);
-    expect(lessonFiles).toHaveLength(16);
+    expect(lessonFiles).toHaveLength(18);
     const moduleLessonSlugs = MODULES.flatMap((module) => module.lessonSlugs);
-    expect(new Set(moduleLessonSlugs).size).toBe(16);
+    expect(new Set(moduleLessonSlugs).size).toBe(18);
     expect([...moduleLessonSlugs].sort()).toEqual([...lessonFiles].sort());
   });
 
@@ -32,10 +33,10 @@ describe('学习模块与微课', () => {
 });
 
 describe('题库完整性', () => {
-  it('共 60 道原创题，25 道模考题，ID 唯一', () => {
-    expect(QUESTIONS).toHaveLength(60);
-    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(60);
-    expect(QUESTION_MAP.size).toBe(85);
+  it('共 109 道原创题，25 道模考题，ID 唯一', () => {
+    expect(QUESTIONS).toHaveLength(109);
+    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(109);
+    expect(QUESTION_MAP.size).toBe(134);
   });
 
   it('每道题都有题干、答案、解析与提示', () => {
@@ -78,7 +79,7 @@ describe('题库完整性', () => {
     expect(counts.basic).toBeGreaterThan(0);
     expect(counts.medium).toBeGreaterThan(0);
     expect(counts.hard).toBeGreaterThan(0);
-    expect(counts.basic + counts.medium + counts.hard).toBe(60);
+    expect(counts.basic + counts.medium + counts.hard).toBe(109);
   });
 
   it('每道题的 moduleId 与 lessonId 属于同一模块', () => {
@@ -92,12 +93,19 @@ describe('题库完整性', () => {
 });
 
 describe('诊断配置', () => {
-  it('15 道诊断题全部存在且不重复', () => {
-    expect(DIAGNOSTIC_QUESTION_IDS).toHaveLength(15);
-    expect(new Set(DIAGNOSTIC_QUESTION_IDS).size).toBe(15);
-    expect(DIAGNOSTIC_META.questionCount).toBe(15);
+  it('16 道诊断题全部存在且不重复', () => {
+    expect(DIAGNOSTIC_QUESTION_IDS).toHaveLength(16);
+    expect(new Set(DIAGNOSTIC_QUESTION_IDS).size).toBe(16);
+    expect(DIAGNOSTIC_META.questionCount).toBe(16);
     for (const id of DIAGNOSTIC_QUESTION_IDS) {
       expect(QUESTION_MAP.has(id)).toBe(true);
+    }
+  });
+
+  it('诊断题八大模块各 2 道', () => {
+    const questions = DIAGNOSTIC_QUESTION_IDS.map((id) => QUESTION_MAP.get(id)!);
+    for (const module of MODULES) {
+      expect(questions.filter((question) => question.moduleId === module.id)).toHaveLength(2);
     }
   });
 
@@ -117,6 +125,48 @@ describe('诊断配置', () => {
   });
 });
 
+describe('知识点标签与覆盖', () => {
+  it('知识点共 56 个，属于八大模块且 ID 唯一', () => {
+    expect(TOPICS).toHaveLength(56);
+    expect(new Set(TOPIC_IDS).size).toBe(56);
+    const moduleIds = new Set(MODULES.map((module) => module.id));
+    for (const topic of TOPICS) {
+      expect(moduleIds.has(topic.moduleId)).toBe(true);
+    }
+  });
+
+  it('每道题（含模考题）都登记了知识点，且属于所在模块', () => {
+    for (const question of ALL_QUESTIONS) {
+      const topic = TOPIC_BY_QUESTION[question.id];
+      expect(topic, `缺少知识点标签：${question.id}`).toBeTruthy();
+      expect(topicModuleId(topic!), `知识点不属于任何模块：${topic}`).toBe(question.moduleId);
+    }
+    expect(Object.keys(TOPIC_BY_QUESTION).sort()).toEqual(
+      ALL_QUESTIONS.map((question) => question.id).sort(),
+    );
+  });
+
+  it('每个知识点至少有 1 道练习题', () => {
+    const counts = new Map<string, number>(TOPIC_IDS.map((id) => [id, 0]));
+    for (const question of QUESTIONS) {
+      const topic = TOPIC_BY_QUESTION[question.id];
+      counts.set(topic, (counts.get(topic) ?? 0) + 1);
+    }
+    const missing = [...counts.entries()].filter(([, count]) => count === 0);
+    expect(missing, `无题的知识点：${missing.map(([id]) => id).join('、')}`).toEqual([]);
+  });
+
+  it('核心知识点至少 2 道题（训练题 + 模考题合计）', () => {
+    const counts = new Map<string, number>(TOPIC_IDS.map((id) => [id, 0]));
+    for (const question of ALL_QUESTIONS) {
+      const topic = TOPIC_BY_QUESTION[question.id];
+      counts.set(topic, (counts.get(topic) ?? 0) + 1);
+    }
+    const thin = [...counts.entries()].filter(([, count]) => count < 2);
+    expect(thin, `题量不足的知识点：${thin.map(([id]) => id).join('、')}`).toEqual([]);
+  });
+});
+
 describe('仿真卷', () => {
   it('25 道题、100 分，题目全部来自题库', () => {
     const ids = paperQuestionIds(MOCK_PAPER);
@@ -125,6 +175,26 @@ describe('仿真卷', () => {
     expect(ids.every((id) => QUESTION_MAP.has(id))).toBe(true);
     expect(maxPaperScore(MOCK_PAPER)).toBe(100);
     expect(validatePaper(MOCK_PAPER, ALL_QUESTIONS)).toEqual([]);
+  });
+
+  it('模考卷模块分值分布均衡，无模块缺席', () => {
+    const byModule = new Map<string, number>();
+    for (const section of MOCK_PAPER.sections) {
+      for (const id of section.questionIds) {
+        const question = QUESTION_MAP.get(id)!;
+        byModule.set(
+          question.moduleId,
+          (byModule.get(question.moduleId) ?? 0) + section.pointsByQuestion[id],
+        );
+      }
+    }
+    expect(byModule.size).toBe(8);
+    expect([...byModule.values()].reduce((sum, value) => sum + value, 0)).toBe(100);
+    expect(byModule.get('magnet')).toBeGreaterThanOrEqual(4);
+    expect(byModule.get('motion')).toBeGreaterThanOrEqual(6);
+    expect(byModule.get('heat')).toBeGreaterThanOrEqual(8);
+    expect(byModule.get('electricity')).toBeGreaterThanOrEqual(15);
+    expect(byModule.get('pressure')).toBeGreaterThanOrEqual(15);
   });
 
   it('四个大题结构与说明完整', () => {

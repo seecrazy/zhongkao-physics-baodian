@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MODULES, getModule } from '../data/modules';
 import type { ModuleId } from '../data/modules';
+import { TOPIC_BY_QUESTION, isTopicId, topicModuleId, topicsOfModule } from '../data/topics';
 import type { QuestionTier, QuestionType, QuestionView } from '../data/types';
 import QuestionRunner from './practice/QuestionRunner';
 
 type ModuleFilter = ModuleId | 'all';
 type TierFilter = QuestionTier | 'all';
 type TypeFilter = QuestionType | 'all';
+type TopicFilter = string | 'all';
 type CountFilter = 5 | 10 | 20 | 'all';
 
 interface Props {
@@ -42,11 +44,13 @@ function selectPool(
   moduleFilter: ModuleFilter,
   tierFilter: TierFilter,
   typeFilter: TypeFilter,
+  topicFilter: TopicFilter,
 ): QuestionView[] {
   return questions.filter((question) => {
     if (moduleFilter !== 'all' && question.moduleId !== moduleFilter) return false;
     if (tierFilter !== 'all' && question.tier !== tierFilter) return false;
     if (typeFilter !== 'all' && question.type !== typeFilter) return false;
+    if (topicFilter !== 'all' && TOPIC_BY_QUESTION[question.id] !== topicFilter) return false;
     return true;
   });
 }
@@ -78,23 +82,41 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
   const [moduleFilter, setModuleFilter] = useState<ModuleFilter>('all');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [topicFilter, setTopicFilter] = useState<TopicFilter>('all');
   const [count, setCount] = useState<CountFilter>(10);
   const [session, setSession] = useState<QuestionView[] | null>(null);
 
   useEffect(() => {
-    const moduleParam = new URLSearchParams(window.location.search).get('module');
+    const params = new URLSearchParams(window.location.search);
+    const moduleParam = params.get('module');
     if (moduleParam && MODULES.some((module) => module.id === moduleParam)) {
       setModuleFilter(moduleParam as ModuleId);
+    }
+    const topicParam = params.get('topic');
+    if (topicParam && isTopicId(topicParam)) {
+      setTopicFilter(topicParam);
+      // 知识点从属于模块：带 topic 进入时自动定位到所属模块。
+      const owner = topicModuleId(topicParam);
+      if (owner) setModuleFilter(owner);
     }
   }, []);
 
   const pool = useMemo(
-    () => selectPool(questions, moduleFilter, tierFilter, typeFilter),
-    [questions, moduleFilter, tierFilter, typeFilter],
+    () => selectPool(questions, moduleFilter, tierFilter, typeFilter, topicFilter),
+    [questions, moduleFilter, tierFilter, typeFilter, topicFilter],
   );
 
   const selectedModule = moduleFilter === 'all' ? null : getModule(moduleFilter);
   const sessionPreview = Math.min(pool.length, count === 'all' ? pool.length : count);
+
+  const chooseModule = (id: ModuleFilter) => {
+    setModuleFilter(id);
+    // 知识点从属于模块：切换模块后不属于该模块的知识点筛选失效。
+    setTopicFilter((current) => {
+      if (current === 'all') return current;
+      return topicModuleId(current) === id ? current : 'all';
+    });
+  };
 
   const start = () => {
     const next = selectSession(pool, count);
@@ -109,9 +131,11 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
         questions={session}
         baseUrl={baseUrl}
         title={
-          moduleFilter === 'all'
-            ? '混合专项训练'
-            : `${getModule(moduleFilter).title}专项训练`
+          topicFilter !== 'all'
+            ? `${topicFilter}专项训练`
+            : moduleFilter === 'all'
+              ? '混合专项训练'
+              : `${getModule(moduleFilter).title}专项训练`
         }
         contextLabel={moduleFilter === 'all' ? 'Mixed practice' : 'Focused practice'}
         onExit={() => setSession(null)}
@@ -142,7 +166,7 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
             <button
               type="button"
               className={`module-filter module-filter--all${moduleFilter === 'all' ? ' is-active' : ''}`}
-              onClick={() => setModuleFilter('all')}
+              onClick={() => chooseModule('all')}
               aria-pressed={moduleFilter === 'all'}
             >
               <span className="module-filter__glyph">∞</span>
@@ -159,7 +183,7 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
                   type="button"
                   key={module.id}
                   className={`module-filter${moduleFilter === module.id ? ' is-active' : ''}`}
-                  onClick={() => setModuleFilter(module.id)}
+                  onClick={() => chooseModule(module.id)}
                   aria-pressed={moduleFilter === module.id}
                 >
                   <span className="module-filter__glyph">{module.glyph}</span>
@@ -173,6 +197,45 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
             })}
           </div>
         </div>
+
+        {selectedModule && (
+          <div className="practice-filter-block">
+            <span className="field-label">
+              知识点 · {selectedModule.title}
+              <small className="field-label__hint">按知识点练，补漏洞更准</small>
+            </span>
+            <div className="topic-chip-row" role="group" aria-label="选择知识点">
+              <button
+                type="button"
+                className={topicFilter === 'all' ? 'is-active' : ''}
+                onClick={() => setTopicFilter('all')}
+                aria-pressed={topicFilter === 'all'}
+              >
+                全部知识点
+              </button>
+              {topicsOfModule(selectedModule.id).map((topic) => {
+                const topicCount = questions.filter(
+                  (question) =>
+                    question.moduleId === selectedModule.id &&
+                    TOPIC_BY_QUESTION[question.id] === topic,
+                ).length;
+                return (
+                  <button
+                    type="button"
+                    key={topic}
+                    className={topicFilter === topic ? 'is-active' : ''}
+                    onClick={() => setTopicFilter(topic)}
+                    aria-pressed={topicFilter === topic}
+                    disabled={topicCount === 0}
+                  >
+                    {topic}
+                    <em>{topicCount}</em>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="practice-filter-row">
           <div className="practice-filter-block">
@@ -228,11 +291,17 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
         <div className="practice-start-row">
           <div className="practice-start-copy">
             <strong>
-              {selectedModule ? selectedModule.title : '混合训练'} · {pool.length} 道题可匹配
+              {topicFilter !== 'all'
+                ? `${selectedModule?.title ?? ''} · ${topicFilter}`
+                : selectedModule
+                  ? selectedModule.title
+                  : '混合训练'}
+              {' · '}
+              {pool.length} 道题可匹配
             </strong>
             <p>
               {pool.length === 0
-                ? '当前组合没有题目，换一个难度或题型。'
+                ? '当前组合没有题目，换一个知识点、难度或题型。'
                 : `本次将抽取 ${sessionPreview} 道题，预计用时约 ${Math.max(
                     5,
                     sessionPreview * 2,

@@ -219,7 +219,7 @@ export default function ProgressApp({ questions, lessons, baseUrl }: Props) {
               <strong>
                 {weakest
                   ? `优先补「${getModule(weakest.moduleId).title}」`
-                  : '先做一次 15 分钟诊断'}
+                  : '先做一次 16 分钟诊断'}
               </strong>
               <p>
                 {weakest
@@ -323,7 +323,7 @@ export default function ProgressApp({ questions, lessons, baseUrl }: Props) {
           ) : (
             <div className="progress-empty-card">
               <strong>还没有诊断记录</strong>
-              <p>15 道题，定位最该补的三个漏洞，并生成 7 天修复计划。</p>
+              <p>16 道题，定位最该补的三个漏洞，并生成 7 天修复计划。</p>
               <a className="btn btn--ink btn--sm" href={joinUrl(baseUrl, 'diagnose/')}>开始诊断</a>
             </div>
           )}

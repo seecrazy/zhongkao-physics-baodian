@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：7 文件 / 62 条测试
+npm test           # Vitest：7 文件 / 68 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -85,6 +85,7 @@ checks: ["30 秒自检问题"]
 ### 4.2 新增题目
 
 - 训练题：`src/data/questions/<module>.ts`，ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2}`，需填 `lessonId` / `difficulty` / `tier` / `type` / `stem` / `answer` / `explanation` / `hint`，实验与计算题另需 `scoringPoints`。
+- **知识点登记（必做）**：每道新题（含 `pk-xx` 模考题）都要在 `src/data/topics.ts` 的 `TOPIC_BY_QUESTION` 中登记主知识点，且知识点必须属于该题模块（定义在 `src/data/modules.ts` 的 `topics`）。测试会强制：每题有标签、每个知识点 ≥2 道题——漏登记或知识点缺题直接测试失败。新增知识点时同步更新 `modules.ts` 的 `topics` 数组与 `TOPICS` 数量断言（当前 56 个）。
 - 仿真卷题：`src/data/questions/paper.ts`（`pk-xx`），并在 `src/data/papers.ts` 的 `sections` 中登记 `questionIds` 与 `pointsByQuestion`。
 - 新题必须同步更新 `src/data/__tests__/content.test.ts` 中的数量断言。
 
@@ -135,7 +136,7 @@ npm test
 
 | 文件 | 覆盖 |
 | --- | --- |
-| `src/data/__tests__/content.test.ts` | 8 模块、16 微课、60 题、15 诊断题、25 题卷结构、26 条公式 |
+| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、109 题、56 知识点全覆盖、16 诊断题、25 题卷结构与分值均衡、26 条公式 |
 | `src/lib/__tests__/mock.test.ts` | 卷面校验、判分、自评限制、80/100/120 折算 |
 | `src/lib/__tests__/diagnostic.test.ts` | 诊断评分、分层、7 天计划、最弱模块 |
 | `src/lib/__tests__/review.test.ts` | 复习阶段推进与到期计算 |

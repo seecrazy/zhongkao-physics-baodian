@@ -122,7 +122,7 @@ export default function DiagnosticApp({ questions, baseUrl, initialGoal }: Props
         <section className="diagnostic-intro-grid">
           <article className="diagnostic-intro panel">
             <span className="eyebrow">Diagnose · 先定位，再努力</span>
-            <h2>15 道题，找到最该先补的三个漏洞</h2>
+            <h2>16 道题，找到最该先补的三个漏洞</h2>
             <p>
               覆盖八大模块和基础、中档、综合三个层级。诊断按正确率评分，不制造虚假的分数预测；
               结果会直接生成一份 7 天修复计划。

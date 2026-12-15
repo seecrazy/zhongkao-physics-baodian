@@ -98,14 +98,14 @@ export default function HomeToday({ questions, lessons, baseUrl }: Props) {
         <div className="home-today__head">
           <span className="eyebrow eyebrow--gold">Start here</span>
           <h2>今天先做这一件事</h2>
-          <p>不用先刷十套卷。用 15 分钟诊断，把“感觉不会”变成“知道先补哪里”。</p>
+          <p>不用先刷十套卷。用 16 分钟诊断，把“感觉不会”变成“知道先补哪里”。</p>
         </div>
         <div className="home-start-actions">
           <a className="home-start-main" href={joinUrl(baseUrl, 'diagnose/')}>
             <span className="home-start-main__icon" aria-hidden="true">◎</span>
             <span>
-              <strong>开始 15 分钟满分诊断</strong>
-              <small>15 道题 · 8 个模块 · 自动生成 7 天修复计划</small>
+              <strong>开始 16 分钟满分诊断</strong>
+              <small>16 道题 · 8 个模块 · 自动生成 7 天修复计划</small>
             </span>
             <span className="home-start-main__arrow" aria-hidden="true">↗</span>
           </a>

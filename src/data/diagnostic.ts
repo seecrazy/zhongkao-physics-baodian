@@ -1,5 +1,5 @@
 /**
- * 满分诊断：15 道题，覆盖八大模块与三个难度层级。
+ * 满分诊断：16 道题，八大模块各 2 道，覆盖三个难度层级。
  * 全部为选择题/填空题，可自动判分。
  */
 export const DIAGNOSTIC_QUESTION_IDS = [
@@ -14,6 +14,7 @@ export const DIAGNOSTIC_QUESTION_IDS = [
   'pr-02',
   'pr-04',
   'wk-03',
+  'wk-08',
   'el-01',
   'el-04',
   'mg-01',
@@ -21,9 +22,9 @@ export const DIAGNOSTIC_QUESTION_IDS = [
 ] as const;
 
 export const DIAGNOSTIC_META = {
-  title: '15 分钟满分诊断',
+  title: '16 分钟满分诊断',
   shortTitle: '满分诊断',
-  description: '覆盖八大模块与三个难度层级，用 15 道题找出最该先补的三个漏洞。',
-  durationMinutes: 15,
+  description: '八大模块各 2 题、覆盖三个难度层级，用 16 道题找出最该先补的三个漏洞。',
+  durationMinutes: 16,
   questionCount: DIAGNOSTIC_QUESTION_IDS.length,
 };

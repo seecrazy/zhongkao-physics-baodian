@@ -3594,12 +3594,37 @@ textarea.field-input {
   margin-top: 14px;
 }
 
-.map-module__topics span {
+.map-module__topics a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 3px 9px;
+  border: 1px solid transparent;
   border-radius: 999px;
   color: var(--ink-3);
   background: var(--paper-strong);
   font-size: 9.5px;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.map-module__topics a em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--gold-deep);
+}
+
+.map-module__topics a.is-covered:hover {
+  border-color: var(--module-accent);
+  color: var(--ink);
+  background: var(--white);
+}
+
+.map-module__topics a.is-missing {
+  color: var(--red);
+  background: var(--red-soft);
 }
 
 .map-lesson-grid {
@@ -4343,6 +4368,60 @@ textarea.field-input {
 
 .practice-filter-block {
   margin-top: 22px;
+}
+
+.field-label__hint {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.topic-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.topic-chip-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-3);
+  font-size: 12px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.topic-chip-row button em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.topic-chip-row button:hover:not(:disabled):not(.is-active) {
+  border-color: var(--gold);
+}
+
+.topic-chip-row button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.topic-chip-row button.is-active em {
+  color: rgba(255, 253, 248, 0.72);
+}
+
+.topic-chip-row button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .module-filter-grid {
