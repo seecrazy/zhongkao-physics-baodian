@@ -6,6 +6,7 @@ import { dueMistakes } from '../lib/review';
 import { formatDateTime } from '../lib/date';
 import {
   MASTERY_LABELS,
+  accuracySeries,
   activitySeries,
   allModuleStats,
   currentStreak,
@@ -14,6 +15,7 @@ import {
   scoreSystemLabel,
   weakestModuleStats,
 } from '../lib/progress';
+import type { TrendPoint } from '../lib/progress';
 import type { LearningGoal } from '../lib/types';
 import { useMistakes, useProgress, useSettings } from './hooks';
 
@@ -44,6 +46,95 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
+/** 近 30 天正确率趋势：柱=当日作答量，折线=当日正确率（无作答的日期断开）。 */
+function TrendChart({ points }: { points: TrendPoint[] }) {
+  const width = 640;
+  const height = 190;
+  const padX = 30;
+  const padTop = 14;
+  const padBottom = 26;
+  const chartHeight = height - padTop - padBottom;
+  const step = points.length > 1 ? (width - padX * 2) / (points.length - 1) : 0;
+  const maxTotal = Math.max(1, ...points.map((point) => point.total));
+  const xAt = (index: number) => padX + index * step;
+  const yAt = (accuracy: number) => padTop + (1 - accuracy) * chartHeight;
+
+  const segments: string[] = [];
+  let buffer: string[] = [];
+  points.forEach((point, index) => {
+    if (point.accuracy === null) {
+      if (buffer.length > 1) segments.push(buffer.join(' '));
+      buffer = [];
+    } else {
+      buffer.push(`${xAt(index)},${yAt(point.accuracy)}`);
+    }
+  });
+  if (buffer.length > 1) segments.push(buffer.join(' '));
+
+  const dots = points
+    .map((point, index) => ({ point, index }))
+    .filter((item) => item.point.accuracy !== null);
+  const barWidth = Math.max(3, step * 0.45);
+
+  return (
+    <svg
+      className="trend-svg"
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label="近 30 天每日作答量与正确率趋势"
+    >
+      {[1, 0.5, 0].map((accuracy) => (
+        <g key={accuracy}>
+          <line
+            className="trend-grid"
+            x1={padX}
+            x2={width - padX}
+            y1={yAt(accuracy)}
+            y2={yAt(accuracy)}
+          />
+          <text className="trend-axis" x={2} y={yAt(accuracy) + 4}>
+            {Math.round(accuracy * 100)}%
+          </text>
+        </g>
+      ))}
+      {points.map((point, index) => {
+        if (point.total <= 0) return null;
+        const barHeight = (point.total / maxTotal) * chartHeight * 0.86;
+        return (
+          <rect
+            key={point.date}
+            className="trend-bar"
+            x={xAt(index) - barWidth / 2}
+            y={padTop + chartHeight - barHeight}
+            width={barWidth}
+            height={barHeight}
+            rx={1.5}
+          />
+        );
+      })}
+      {segments.map((segment, segmentIndex) => (
+        <polyline key={segmentIndex} className="trend-line" points={segment} />
+      ))}
+      {dots.map(({ point, index }) => (
+        <circle
+          key={point.date}
+          className="trend-dot"
+          cx={xAt(index)}
+          cy={yAt(point.accuracy!)}
+          r={3}
+        />
+      ))}
+      {points.map((point, index) =>
+        index % 7 === 0 || index === points.length - 1 ? (
+          <text key={`label-${point.date}`} className="trend-x" x={xAt(index)} y={height - 8}>
+            {point.label}
+          </text>
+        ) : null,
+      )}
+    </svg>
+  );
+}
+
 export default function ProgressApp({ questions, lessons, baseUrl }: Props) {
   const { settings, updateSettings, mounted: settingsMounted } = useSettings();
   const { progress, mounted: progressMounted } = useProgress();
@@ -70,6 +161,11 @@ export default function ProgressApp({ questions, lessons, baseUrl }: Props) {
   const overall = progress ? overallSummary(questions, progress) : null;
   const activity = progress ? activitySeries(progress, 14) : [];
   const maxActivity = Math.max(1, ...activity.map((point) => point.count));
+  const trend = progress ? accuracySeries(progress, 30) : [];
+  const trendActive = trend.filter((point) => point.total > 0);
+  const trendTotal = trendActive.reduce((sum, point) => sum + point.total, 0);
+  const trendCorrect = trendActive.reduce((sum, point) => sum + point.correct, 0);
+  const trendAvg = trendTotal > 0 ? Math.round((trendCorrect / trendTotal) * 100) : null;
   const streak = progress ? currentStreak(progress) : 0;
   const weakest = progress ? weakestModuleStats(stats, 1)[0] : undefined;
   const completedLessons = progress
@@ -204,6 +300,39 @@ export default function ProgressApp({ questions, lessons, baseUrl }: Props) {
               ? `已经连续学习 ${streak} 天。保持“少量、每天、可回看”的节奏，比周末突击更有效。`
               : '把目标缩小到今天只完成一组题。连续记录一旦建立，复习会轻很多。'}
           </p>
+        </section>
+
+        <section className="progress-card progress-trend panel">
+          <div className="progress-card__head">
+            <div>
+              <span className="eyebrow">Last 30 days</span>
+              <h3>正确率趋势</h3>
+            </div>
+            <span className="muted">
+              {trendAvg !== null ? `近 30 天平均正确率 ${trendAvg}%` : '暂无作答记录'}
+            </span>
+          </div>
+          {trendActive.length > 0 ? (
+            <>
+              <div className="trend-legend" aria-hidden="true">
+                <span><i className="trend-legend__bar"></i>当日作答量</span>
+                <span><i className="trend-legend__line"></i>当日正确率</span>
+              </div>
+              <TrendChart points={trend} />
+              <p className="progress-insight">
+                近 30 天作答 {trendTotal} 次、练习 {trendActive.length} 天。
+                {trendAvg !== null && trendAvg >= 80
+                  ? '正确率保持在高位，可以把综合题的稳定性当作下一个目标。'
+                  : '正确率偏低的日子，回看当天错题，确认是概念、计算还是审题丢的分。'}
+              </p>
+            </>
+          ) : (
+            <div className="progress-empty-card">
+              <strong>还没有趋势数据</strong>
+              <p>完成一组练习或诊断后，这里会显示近 30 天的每日正确率走势。</p>
+              <a className="btn btn--ink btn--sm" href={joinUrl(baseUrl, 'practice/')}>去练一组</a>
+            </div>
+          )}
         </section>
 
         <section className="progress-card progress-next panel">

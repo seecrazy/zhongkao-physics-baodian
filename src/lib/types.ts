@@ -19,6 +19,12 @@ export interface AttemptRecord {
   lastCorrect: boolean;
 }
 
+/** 每日作答统计（用于近 30 天正确率趋势图）。 */
+export interface DailyStat {
+  correct: number;
+  total: number;
+}
+
 export interface LessonProgress {
   completedAt?: string;
   lastVisitedAt?: string;
@@ -69,6 +75,8 @@ export interface ProgressState {
   attempts: Record<string, AttemptRecord>;
   lessons: Record<string, LessonProgress>;
   activity: Record<string, number>;
+  /** 每日作答正确率统计；旧数据可能没有该字段。 */
+  daily?: Record<string, DailyStat>;
   diagnostic?: DiagnosticResult;
   mockAttempts: MockAttemptRecord[];
 }

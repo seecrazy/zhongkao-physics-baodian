@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { ModuleStats } from '../progress';
 import {
   MASTERY_LABELS,
+  accuracySeries,
+  bumpDaily,
   goalLabel,
   masteryState,
   scoreSystemLabel,
@@ -139,5 +141,50 @@ describe('labels', () => {
     expect(goalLabel('foundation')).toBe('基础止损');
     expect(goalLabel('steady')).toBe('中档稳定');
     expect(goalLabel('full')).toBe('冲刺满分');
+  });
+});
+
+describe('bumpDaily', () => {
+  it('按天累加作答次数与正确次数', () => {
+    let daily = bumpDaily({}, '2026-12-15', true);
+    daily = bumpDaily(daily, '2026-12-15', false);
+    daily = bumpDaily(daily, '2026-12-14', true);
+    expect(daily['2026-12-15']).toEqual({ correct: 1, total: 2 });
+    expect(daily['2026-12-14']).toEqual({ correct: 1, total: 1 });
+  });
+});
+
+describe('accuracySeries', () => {
+  const now = new Date('2026-12-15T12:00:00');
+
+  it('返回 30 天正序列，无作答日正确率为 null', () => {
+    const state = progress({
+      daily: {
+        '2026-12-14': { correct: 3, total: 4 },
+        '2026-11-20': { correct: 1, total: 1 },
+      },
+    });
+    const series = accuracySeries(state, 30, now);
+    expect(series).toHaveLength(30);
+    expect(series[0].date).toBe('2026-11-16');
+    expect(series[29].date).toBe('2026-12-15');
+
+    const dec14 = series.find((point) => point.date === '2026-12-14');
+    expect(dec14?.total).toBe(4);
+    expect(dec14?.correct).toBe(3);
+    expect(dec14?.accuracy).toBeCloseTo(0.75);
+
+    const nov20 = series.find((point) => point.date === '2026-11-20');
+    expect(nov20?.accuracy).toBe(1);
+
+    expect(series[29].accuracy).toBeNull();
+    expect(series.find((point) => point.date === '2026-11-16')?.accuracy).toBeNull();
+  });
+
+  it('旧数据没有 daily 字段时全部返回 null', () => {
+    const series = accuracySeries(progress(), 30, now);
+    expect(series).toHaveLength(30);
+    expect(series.every((point) => point.accuracy === null)).toBe(true);
+    expect(series.every((point) => point.total === 0)).toBe(true);
   });
 });

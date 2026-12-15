@@ -99,6 +99,18 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
       const owner = topicModuleId(topicParam);
       if (owner) setModuleFilter(owner);
     }
+    // ?q=id1,id2：结算页变式推荐直达，校验后自动开始这一小组。
+    const questionsParam = params.get('q');
+    if (questionsParam) {
+      const wanted = questionsParam
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean);
+      const picked = wanted
+        .map((id) => questions.find((question) => question.id === id))
+        .filter((question): question is QuestionView => Boolean(question));
+      if (picked.length > 0) setSession(picked);
+    }
   }, []);
 
   const pool = useMemo(

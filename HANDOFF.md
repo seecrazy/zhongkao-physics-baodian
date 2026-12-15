@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：7 文件 / 68 条测试
+npm test           # Vitest：7 文件 / 71 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -112,7 +112,7 @@ checks: ["30 秒自检问题"]
 | 键 | 内容 |
 | --- | --- |
 | `zkwl:settings:v1` | 分制（80/100/120，默认 100）、学习目标等设置 |
-| `zkwl:progress:v1` | 答题记录、微课完成度、活跃度、模考记录 |
+| `zkwl:progress:v1` | 答题记录、微课完成度、活跃度、模考记录、每日作答统计 `daily`（趋势图用，旧数据无此字段时自动降级） |
 | `zkwl:mistakes:v1` | 错题与复习调度（1/3/7/21/45 天间隔） |
 | `zkwl:mock-session:v1` | 进行中的模考场（计时、作答、自评） |
 
@@ -140,7 +140,7 @@ npm test
 | `src/lib/__tests__/mock.test.ts` | 卷面校验、判分、自评限制、80/100/120 折算 |
 | `src/lib/__tests__/diagnostic.test.ts` | 诊断评分、分层、7 天计划、最弱模块 |
 | `src/lib/__tests__/review.test.ts` | 复习阶段推进与到期计算 |
-| `src/lib/__tests__/progress.test.ts` | 模块掌握度、分制与目标标签 |
+| `src/lib/__tests__/progress.test.ts` | 模块掌握度、分制与目标标签、每日正确率累加与 30 天趋势序列 |
 | `src/lib/__tests__/quiz.test.ts` | 物理答案归一化（单位、上下标、LaTeX） |
 | `src/lib/__tests__/date.test.ts` | 日期工具 |
 

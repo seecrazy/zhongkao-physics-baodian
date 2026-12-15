@@ -1,6 +1,6 @@
 import type { ModuleId } from '../data/modules';
 import { addDays, toDateKey } from './date';
-import type { LearningGoal, ProgressState, ScoreSystem } from './types';
+import type { DailyStat, LearningGoal, ProgressState, ScoreSystem } from './types';
 
 interface QuestionRef {
   id: string;
@@ -119,6 +119,53 @@ export function currentStreak(progress: ProgressState, now: Date = new Date()): 
     }
   }
   return streak;
+}
+
+/** 累加某一天的作答统计（纯函数，便于测试）。 */
+export function bumpDaily(
+  daily: Record<string, DailyStat>,
+  dateKey: string,
+  correct: boolean,
+): Record<string, DailyStat> {
+  const previous = daily[dateKey] ?? { correct: 0, total: 0 };
+  return {
+    ...daily,
+    [dateKey]: {
+      correct: previous.correct + (correct ? 1 : 0),
+      total: previous.total + 1,
+    },
+  };
+}
+
+export interface TrendPoint {
+  date: string;
+  label: string;
+  total: number;
+  correct: number;
+  /** 当天没有作答时为 null（趋势线断开）。 */
+  accuracy: number | null;
+}
+
+/** 近 N 天每日作答量与正确率（按时间正序）。 */
+export function accuracySeries(
+  progress: ProgressState,
+  days = 30,
+  now: Date = new Date(),
+): TrendPoint[] {
+  const safeDays = Math.max(1, days);
+  const daily = progress.daily ?? {};
+  return Array.from({ length: safeDays }, (_, index) => {
+    const date = addDays(now, index - safeDays + 1);
+    const key = toDateKey(date);
+    const stat = daily[key];
+    return {
+      date: key,
+      label: `${date.getMonth() + 1}/${date.getDate()}`,
+      total: stat?.total ?? 0,
+      correct: stat?.correct ?? 0,
+      accuracy: stat && stat.total > 0 ? stat.correct / stat.total : null,
+    };
+  });
 }
 
 export function weakestModuleStats(stats: ModuleStats[], count = 2): ModuleStats[] {

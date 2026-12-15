@@ -5198,6 +5198,72 @@ textarea.field-input {
   line-height: 1.7;
 }
 
+.runner-finish__next {
+  margin-top: 16px;
+  padding: 15px 16px;
+  border-left: 3px solid var(--module-accent, var(--gold));
+  background: var(--paper-soft);
+  text-align: left;
+}
+
+.runner-finish__next strong {
+  display: block;
+  font-size: 11.5px;
+}
+
+.runner-finish__next > p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.runner-finish__recs {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.topic-rec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.topic-rec:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-sm);
+}
+
+.topic-rec span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.topic-rec strong {
+  font-size: 12.5px;
+}
+
+.topic-rec em {
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.topic-rec b {
+  color: var(--gold-deep);
+  font-size: 14px;
+}
+
 .runner-finish .btn-row {
   justify-content: center;
   margin-top: 22px;
@@ -7251,6 +7317,96 @@ textarea.field-input {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   align-items: start;
+}
+
+.progress-trend {
+  grid-column: 1 / -1;
+}
+
+/* 30 天正确率趋势 */
+
+.trend-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.trend-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.trend-legend i {
+  display: inline-block;
+}
+
+.trend-legend__bar {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(53, 104, 158, 0.28);
+}
+
+.trend-legend__line {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--gold);
+  position: relative;
+}
+
+.trend-legend__line::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.trend-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.trend-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.trend-axis {
+  fill: var(--muted);
+  font-size: 9px;
+}
+
+.trend-x {
+  fill: var(--muted);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.trend-bar {
+  fill: rgba(53, 104, 158, 0.28);
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trend-dot {
+  fill: var(--gold);
+  stroke: var(--white);
+  stroke-width: 1.5;
 }
 
 .progress-card {

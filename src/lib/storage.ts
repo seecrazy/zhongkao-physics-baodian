@@ -1,9 +1,11 @@
 import { toDateKey } from './date';
+import { bumpDaily } from './progress';
 import { createMistake, scheduleReview } from './review';
 import type {
   AppSettings,
   AttemptRecord,
   BackupData,
+  DailyStat,
   DiagnosticResult,
   LearningGoal,
   LessonProgress,
@@ -111,8 +113,22 @@ export function createDefaultProgress(): ProgressState {
     attempts: {},
     lessons: {},
     activity: {},
+    daily: {},
     mockAttempts: [],
   };
+}
+
+function sanitizeDaily(value: unknown): Record<string, DailyStat> {
+  if (!value || typeof value !== 'object') return {};
+  const result: Record<string, DailyStat> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { correct, total } = entry as Partial<DailyStat>;
+    if (typeof correct === 'number' && typeof total === 'number') {
+      result[key] = { correct, total };
+    }
+  }
+  return result;
 }
 
 export function loadProgress(): ProgressState {
@@ -125,6 +141,7 @@ export function loadProgress(): ProgressState {
     attempts: raw.attempts && typeof raw.attempts === 'object' ? raw.attempts : {},
     lessons: raw.lessons && typeof raw.lessons === 'object' ? raw.lessons : {},
     activity: raw.activity && typeof raw.activity === 'object' ? raw.activity : {},
+    daily: sanitizeDaily(raw.daily),
     mockAttempts: Array.isArray(raw.mockAttempts) ? raw.mockAttempts : [],
   };
 }
@@ -161,6 +178,7 @@ export function recordAttempt(
         ...progress.activity,
         [key]: (progress.activity[key] ?? 0) + 1,
       },
+      daily: bumpDaily(progress.daily ?? {}, key, correct),
     };
   });
 }

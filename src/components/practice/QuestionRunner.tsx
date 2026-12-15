@@ -1,13 +1,29 @@
 import { useRef, useState } from 'react';
 import { getModule } from '../../data/modules';
+import type { ModuleId } from '../../data/modules';
+import { QUESTIONS } from '../../data/questions';
+import { TOPIC_BY_QUESTION } from '../../data/topics';
 import type { QuestionView } from '../../data/types';
 import { autoGrade } from '../../lib/quiz';
 import { diagnosticTierLabel } from '../../lib/diagnostic';
-import { addMistake, recordAttempt, setMistakeErrorType } from '../../lib/storage';
-import type { QuestionResponse } from '../../lib/types';
+import { addMistake, loadProgress, recordAttempt, setMistakeErrorType } from '../../lib/storage';
+import type { AttemptRecord, QuestionResponse } from '../../lib/types';
 import { ChoiceOptions, FillAnswer, MathHtml, SolutionBlock, ErrorCausePicker } from '../question/QuestionParts';
 
 export type AnswerResult = 'correct' | 'incorrect';
+
+interface TopicRecommendation {
+  key: string;
+  label: string;
+  sub: string;
+  href: string;
+}
+
+/** 推荐逻辑只需要 id 与模块，兼容 Question 与 QuestionView。 */
+interface RecQuestion {
+  id: string;
+  moduleId: ModuleId;
+}
 
 interface Props {
   questions: QuestionView[];
@@ -29,6 +45,86 @@ function resultLabel(result: AnswerResult | undefined): string {
   if (result === 'correct') return '已答对';
   if (result === 'incorrect') return '已记录错题';
   return '待作答';
+}
+
+/**
+ * 结算页变式推荐：优先推荐做错知识点的剩余题，其次按本组顺序补齐；
+ * 本组知识点的题已练完时，退回同模块综合巩固。每个入口最多带 2 道题。
+ */
+function buildRecommendations(
+  session: RecQuestion[],
+  results: Record<string, AnswerResult>,
+  attempts: Record<string, AttemptRecord>,
+): TopicRecommendation[] {
+  const sessionIds = new Set(session.map((question) => question.id));
+  const topics: string[] = [];
+  const wrongTopics = new Set<string>();
+  for (const question of session) {
+    const topic = TOPIC_BY_QUESTION[question.id];
+    if (!topic) continue;
+    if (!topics.includes(topic)) topics.push(topic);
+    if (results[question.id] === 'incorrect') wrongTopics.add(topic);
+  }
+  const orderedTopics = [
+    ...topics.filter((topic) => wrongTopics.has(topic)),
+    ...topics.filter((topic) => !wrongTopics.has(topic)),
+  ];
+
+  // 未做过的题优先，其次按历史正确率从低到高。
+  const rank = (id: string): number => {
+    const record = attempts[id];
+    if (!record) return 0;
+    return 0.5 + record.correct / Math.max(1, record.attempts);
+  };
+  const pick = (pool: RecQuestion[], limit = 2): RecQuestion[] =>
+    [...pool].sort((a, b) => rank(a.id) - rank(b.id)).slice(0, limit);
+
+  const recs: TopicRecommendation[] = [];
+  for (const topic of orderedTopics) {
+    const candidates = QUESTIONS.filter(
+      (question) => TOPIC_BY_QUESTION[question.id] === topic && !sessionIds.has(question.id),
+    );
+    if (candidates.length === 0) continue;
+    const chosen = pick(candidates);
+    recs.push({
+      key: `topic-${topic}`,
+      label: topic,
+      sub: `${getModule(chosen[0].moduleId).title} · 还剩 ${candidates.length} 题`,
+      href: `practice/?topic=${encodeURIComponent(topic)}&q=${chosen.map((item) => item.id).join(',')}`,
+    });
+    if (recs.length >= 2) break;
+  }
+  if (recs.length > 0) return recs;
+
+  // 知识点题已练完：退回模块级综合巩固。
+  const wrongModules = new Set<ModuleId>(
+    session
+      .filter((question) => results[question.id] === 'incorrect')
+      .map((question) => question.moduleId),
+  );
+  const modules: ModuleId[] = [];
+  for (const question of session) {
+    if (!modules.includes(question.moduleId)) modules.push(question.moduleId);
+  }
+  const orderedModules = [
+    ...modules.filter((id) => wrongModules.has(id)),
+    ...modules.filter((id) => !wrongModules.has(id)),
+  ];
+  for (const moduleId of orderedModules) {
+    const candidates = QUESTIONS.filter(
+      (question) => question.moduleId === moduleId && !sessionIds.has(question.id),
+    );
+    if (candidates.length === 0) continue;
+    const chosen = pick(candidates);
+    recs.push({
+      key: `module-${moduleId}`,
+      label: `${getModule(moduleId).title} · 综合巩固`,
+      sub: `还剩 ${candidates.length} 题`,
+      href: `practice/?module=${moduleId}&q=${chosen.map((item) => item.id).join(',')}`,
+    });
+    if (recs.length >= 2) break;
+  }
+  return recs;
 }
 
 export default function QuestionRunner({
@@ -151,6 +247,7 @@ export default function QuestionRunner({
 
   if (finished) {
     const accuracy = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+    const recommendations = buildRecommendations(questions, results, loadProgress().attempts ?? {});
     return (
       <section className="runner-finish paper-card">
         <span className="finish-stamp" aria-hidden="true">
@@ -184,6 +281,23 @@ export default function QuestionRunner({
               : '先不要急着刷新题。回看错题解析，确认是概念、计算还是审题导致的失分。'}
           </p>
         </div>
+        {recommendations.length > 0 && (
+          <div className="runner-finish__next">
+            <strong>同知识点巩固</strong>
+            <p>趁热打铁，把这组变式再过一遍：</p>
+            <div className="runner-finish__recs">
+              {recommendations.map((rec) => (
+                <a key={rec.key} className="topic-rec" href={joinUrl(baseUrl, rec.href)}>
+                  <span>
+                    <strong>{rec.label}</strong>
+                    <em>{rec.sub}</em>
+                  </span>
+                  <b aria-hidden="true">→</b>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="btn-row">
           <button type="button" className="btn btn--ink" onClick={restart}>
             再做一组
