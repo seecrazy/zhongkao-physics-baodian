@@ -1,27 +1,65 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { MOCK_PAPER, computedPaperTotal, paperQuestionIds } from '../data/papers';
+import { MOCK_PAPER, MOCK_PAPER_2, computedPaperTotal, paperQuestionIds } from '../data/papers';
+import type { Paper } from '../data/types';
 import { withBase } from '../lib/paths';
 
-const ids = paperQuestionIds(MOCK_PAPER);
-const total = computedPaperTotal(MOCK_PAPER);
-const sections = MOCK_PAPER.sections.map((section) => ({
-  ...section,
-  count: section.questionIds.length,
-  points: section.questionIds.reduce(
-    (sum, id) => sum + (section.pointsByQuestion[id] ?? 0),
-    0,
-  ),
-}));
-const objectiveCount = MOCK_PAPER.sections
-  .filter((section) => section.id === 'choice' || section.id === 'fill')
-  .reduce((sum, section) => sum + section.questionIds.length, 0);
-const solveCount = ids.length - objectiveCount;
+interface PaperCard {
+  paper: Paper;
+  code: string;
+  coverLines: string[];
+  coverSuffix: string;
+  stamp: string;
+  href: string;
+}
+
+const cards: PaperCard[] = [
+  {
+    paper: MOCK_PAPER,
+    code: 'PAPER 01',
+    coverLines: ['满分冲刺', '通用仿真卷'],
+    coverSuffix: '（一）',
+    stamp: '限时',
+    href: '/mock/',
+  },
+  {
+    paper: MOCK_PAPER_2,
+    code: 'PAPER 02',
+    coverLines: ['实验计算', '强化仿真卷'],
+    coverSuffix: '（二）',
+    stamp: '强化',
+    href: '/mock2/',
+  },
+];
+
+const cardData = cards.map((card) => {
+  const { paper } = card;
+  const ids = paperQuestionIds(paper);
+  const sections = paper.sections.map((section) => ({
+    ...section,
+    count: section.questionIds.length,
+    points: section.questionIds.reduce(
+      (sum, id) => sum + (section.pointsByQuestion[id] ?? 0),
+      0,
+    ),
+  }));
+  const objectiveCount = paper.sections
+    .filter((section) => section.id === 'choice' || section.id === 'fill')
+    .reduce((sum, section) => sum + section.questionIds.length, 0);
+  return {
+    ...card,
+    ids,
+    total: computedPaperTotal(paper),
+    sections,
+    objectiveCount,
+    solveCount: ids.length - objectiveCount,
+  };
+});
 ---
 
 <BaseLayout
   title="模考与真题"
-  description="中考物理限时仿真卷与真题使用说明：25 题、90 分钟、100 分制，客观题自动判分，实验与计算题按评分点自评。"
+  description="中考物理限时仿真卷与真题使用说明：两套原创仿真卷（25 题通用卷、21 题实验计算强化卷），90 分钟、100 分制，客观题自动判分，实验与计算题按评分点自评。"
 >
   <div class="page-shell">
     <div class="container">
@@ -41,41 +79,42 @@ const solveCount = ids.length - objectiveCount;
           </p>
         </div>
         <aside class="page-hero__aside">
-          <strong>首版：1 套原创仿真卷</strong>
+          <strong>现有 2 套原创仿真卷</strong>
           我们不把自编题包装成“历年真题”。真题专区会在标注年份、地区和来源后开放。
         </aside>
       </header>
 
+      {cardData.map((card) => (
       <section class="paper-feature-section">
         <div class="paper-feature paper-feature--available">
           <div class="paper-feature__cover">
             <div class="paper-feature__cover-top">
               <span>中考物理 · 限时仿真</span>
-              <em>PAPER 01</em>
+              <em>{card.code}</em>
             </div>
             <div class="paper-feature__cover-title">
-              <strong>满分冲刺<br />通用仿真卷</strong>
-              <span>（一）</span>
+              <strong>{card.coverLines[0]}<br />{card.coverLines[1]}</strong>
+              <span>{card.coverSuffix}</span>
             </div>
             <div class="paper-feature__cover-stats">
-              <div><strong>{ids.length}</strong><span>道题</span></div>
-              <div><strong>{total}</strong><span>分</span></div>
-              <div><strong>{MOCK_PAPER.durationMinutes}</strong><span>分钟</span></div>
+              <div><strong>{card.ids.length}</strong><span>道题</span></div>
+              <div><strong>{card.total}</strong><span>分</span></div>
+              <div><strong>{card.paper.durationMinutes}</strong><span>分钟</span></div>
             </div>
-            <div class="paper-feature__cover-stamp" aria-hidden="true">限时</div>
+            <div class="paper-feature__cover-stamp" aria-hidden="true">{card.stamp}</div>
           </div>
 
           <div class="paper-feature__body">
             <div class="paper-feature__head">
               <div>
                 <span class="tag tag--gold">原创精编 · 可立即作答</span>
-                <h2>{MOCK_PAPER.title}</h2>
-                <p>{MOCK_PAPER.intro}</p>
+                <h2>{card.paper.title}</h2>
+                <p>{card.paper.intro}</p>
               </div>
             </div>
 
             <div class="paper-feature__sections">
-              {sections.map((section) => (
+              {card.sections.map((section) => (
                 <div class="paper-feature__section-row">
                   <div>
                     <strong>{section.title}</strong>
@@ -95,22 +134,22 @@ const solveCount = ids.length - objectiveCount;
               <div>
                 <span>02</span>
                 <strong>客观题即时判分</strong>
-                <p>{ids.length - solveCount} 道选择填空交卷后自动计算。</p>
+                <p>{card.objectiveCount} 道选择填空交卷后自动计算。</p>
               </div>
               <div>
                 <span>03</span>
                 <strong>实验与计算题评分点自评</strong>
-                <p>{solveCount} 道实验与计算题按步骤和结论给自己打分。</p>
+                <p>{card.solveCount} 道实验与计算题按步骤和结论给自己打分。</p>
               </div>
               <div>
                 <span>04</span>
                 <strong>完整模考报告</strong>
-                <p>模块得分、错题清单与 {MOCK_PAPER.totalScore} 分制折算。</p>
+                <p>模块得分、错题清单与 {card.paper.totalScore} 分制折算。</p>
               </div>
             </div>
 
             <div class="paper-feature__actions">
-              <a class="btn btn--ink btn--lg" href={withBase('/mock/')}>
+              <a class="btn btn--ink btn--lg" href={withBase(card.href)}>
                 进入仿真考场
                 <span class="btn-arrow" aria-hidden="true">↗</span>
               </a>
@@ -120,6 +159,7 @@ const solveCount = ids.length - objectiveCount;
           </div>
         </div>
       </section>
+      ))}
 
       <section class="paper-real-section">
         <div class="paper-real-copy">
@@ -180,7 +220,10 @@ const solveCount = ids.length - objectiveCount;
           <h2>现在，给自己一次完整的考场模拟。</h2>
           <p>强提醒：开始后会连续计时，请先准备好草稿纸和安静环境。</p>
         </div>
-        <a class="btn btn--gold btn--lg" href={withBase('/mock/')}>开始 90 分钟模考 ↗</a>
+        <div class="paper-final-cta__actions">
+          <a class="btn btn--gold btn--lg" href={withBase('/mock/')}>卷一 · 通用仿真 90 分钟 ↗</a>
+          <a class="btn btn--ghost btn--lg" href={withBase('/mock2/')}>卷二 · 实验计算强化 ↗</a>
+        </div>
       </div>
     </div>
   </div>

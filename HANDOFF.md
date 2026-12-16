@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：7 文件 / 71 条测试
+npm test           # Vitest：7 文件 / 77 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -86,12 +86,12 @@ checks: ["30 秒自检问题"]
 
 - 训练题：`src/data/questions/<module>.ts`，ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2}`，需填 `lessonId` / `difficulty` / `tier` / `type` / `stem` / `answer` / `explanation` / `hint`，实验与计算题另需 `scoringPoints`。
 - **知识点登记（必做）**：每道新题（含 `pk-xx` 模考题）都要在 `src/data/topics.ts` 的 `TOPIC_BY_QUESTION` 中登记主知识点，且知识点必须属于该题模块（定义在 `src/data/modules.ts` 的 `topics`）。测试会强制：每题有标签、每个知识点 ≥2 道题——漏登记或知识点缺题直接测试失败。新增知识点时同步更新 `modules.ts` 的 `topics` 数组与 `TOPICS` 数量断言（当前 56 个）。
-- 仿真卷题：`src/data/questions/paper.ts`（`pk-xx`），并在 `src/data/papers.ts` 的 `sections` 中登记 `questionIds` 与 `pointsByQuestion`。
+- 仿真卷题：卷一 `src/data/questions/paper.ts`（`pk-xx`）、卷二 `src/data/questions/paper2.ts`（`pk2-xx`），并在 `src/data/papers.ts` 的 `sections` 中登记 `questionIds` 与 `pointsByQuestion`。
 - 新题必须同步更新 `src/data/__tests__/content.test.ts` 中的数量断言。
 
 ### 4.3 修改仿真卷结构
 
-`src/data/papers.ts`：`totalScore`（100）、`durationMinutes`（90）、四个 section（`choice` 12×2 / `fill` 6×3 / `experiment` 4×7 / `calculation` 3×10）。`validatePaper()` 会在测试中校验题号、分值与总分一致性。
+`src/data/papers.ts`：卷一 `MOCK_PAPER`（100 分 / 90 分钟，choice 12×2 / fill 6×3 / experiment 4×7 / calculation 3×10）；卷二 `MOCK_PAPER_2`（100 分 / 90 分钟，choice 8×2 / fill 4×3 / experiment 6×7 / calculation 3×10，实验+计算 72 分）。`PAPERS` 数组注册全部试卷；`validatePaper()` 会在测试中校验题号、分值与总分一致性。考场路由：卷一 `/mock/`、卷二 `/mock2/`，共用 `MockApp`，进行中的考场按 `paperId` 区分（同一时刻只保存一场）。
 
 ### 4.4 修改公式库
 
@@ -136,8 +136,8 @@ npm test
 
 | 文件 | 覆盖 |
 | --- | --- |
-| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、109 题、56 知识点全覆盖、16 诊断题、25 题卷结构与分值均衡、26 条公式 |
-| `src/lib/__tests__/mock.test.ts` | 卷面校验、判分、自评限制、80/100/120 折算 |
+| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、109 题、56 知识点全覆盖、16 诊断题、两套卷结构与分值均衡（卷二无重题、大题带评分点）、26 条公式 |
+| `src/lib/__tests__/mock.test.ts` | 卷面校验、两套卷判分与满分场景、自评限制、80/100/120 折算 |
 | `src/lib/__tests__/diagnostic.test.ts` | 诊断评分、分层、7 天计划、最弱模块 |
 | `src/lib/__tests__/review.test.ts` | 复习阶段推进与到期计算 |
 | `src/lib/__tests__/progress.test.ts` | 模块掌握度、分制与目标标签、每日正确率累加与 30 天趋势序列 |

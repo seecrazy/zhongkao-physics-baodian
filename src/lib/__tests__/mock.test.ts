@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOCK_PAPER, paperQuestionIds } from '../../data/papers';
+import { MOCK_PAPER, MOCK_PAPER_2, paperQuestionIds } from '../../data/papers';
 import { ALL_QUESTIONS } from '../../data/questions';
 import type { MockResponses, SelfScores } from '../types';
 import {
@@ -119,6 +119,43 @@ describe('scoreMock', () => {
     expect(() => scoreMock(broken, ALL_QUESTIONS, {}, {})).toThrow(
       'Paper references missing question',
     );
+  });
+});
+
+describe('卷二 scoring', () => {
+  const questionMap = new Map(ALL_QUESTIONS.map((question) => [question.id, question]));
+  const ids = paperQuestionIds(MOCK_PAPER_2);
+
+  it('结构合法：21 题、100 分、9 道大题待自评', () => {
+    expect(validatePaper(MOCK_PAPER_2, ALL_QUESTIONS)).toEqual([]);
+    expect(maxPaperScore(MOCK_PAPER_2)).toBe(100);
+    const result = scoreMock(MOCK_PAPER_2, ALL_QUESTIONS, {}, {});
+    expect(result.maxScore).toBe(100);
+    expect(result.pendingSolveIds).toHaveLength(9);
+    expect(result.questionScores).toHaveLength(21);
+  });
+
+  it('客观题全对且大题满分自评得到 100 分', () => {
+    const responses: MockResponses = {};
+    const selfScores: SelfScores = {};
+    for (const id of ids) {
+      const question = questionMap.get(id)!;
+      if (question.type === 'choice') {
+        responses[id] = { choiceIndex: question.correctIndex };
+      } else if (question.type === 'fill') {
+        responses[id] = { text: question.answer };
+      } else {
+        const points = paperEntries(MOCK_PAPER_2).find((entry) => entry.questionId === id)!.points;
+        selfScores[id] = points;
+      }
+    }
+    const result = scoreMock(MOCK_PAPER_2, ALL_QUESTIONS, responses, selfScores);
+    expect(result.total).toBe(100);
+    expect(result.autoScore).toBe(28);
+    expect(result.selfScore).toBe(72);
+    expect(result.percent).toBe(100);
+    expect(result.pendingSolveIds).toEqual([]);
+    expect(result.wrongIds).toEqual([]);
   });
 });
 

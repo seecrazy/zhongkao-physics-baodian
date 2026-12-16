@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { DIAGNOSTIC_META, DIAGNOSTIC_QUESTION_IDS } from '../diagnostic';
 import { FORMULAS, FORMULA_CATEGORIES } from '../formulas';
 import { MODULES } from '../modules';
-import { MOCK_PAPER, paperQuestionIds } from '../papers';
+import { MOCK_PAPER, MOCK_PAPER_2, paperQuestionIds } from '../papers';
 import { ALL_QUESTIONS, QUESTIONS, QUESTION_MAP, questionCountByTier, questionsByModule } from '../questions';
 import { TOPIC_BY_QUESTION, TOPIC_IDS, TOPICS, topicModuleId } from '../topics';
-import { maxPaperScore, validatePaper } from '../../lib/mock';
+import { maxPaperScore, paperEntries, validatePaper } from '../../lib/mock';
 
 const lessonDir = path.resolve('src/content/lessons');
 const lessonFiles = fs
@@ -33,10 +33,10 @@ describe('学习模块与微课', () => {
 });
 
 describe('题库完整性', () => {
-  it('共 109 道原创题，25 道模考题，ID 唯一', () => {
+  it('共 109 道原创题，46 道模考题（两套卷），ID 唯一', () => {
     expect(QUESTIONS).toHaveLength(109);
     expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(109);
-    expect(QUESTION_MAP.size).toBe(134);
+    expect(QUESTION_MAP.size).toBe(155);
   });
 
   it('每道题都有题干、答案、解析与提示', () => {
@@ -213,6 +213,62 @@ describe('仿真卷', () => {
         expect(QUESTION_MAP.get(id)?.type).toBe(
           section.id === 'choice' ? 'choice' : section.id === 'fill' ? 'fill' : 'solve',
         );
+      }
+    }
+  });
+});
+
+describe('实验计算强化卷（二）', () => {
+  it('21 题、100 分、90 分钟，题目全部来自题库且不重复', () => {
+    const ids = paperQuestionIds(MOCK_PAPER_2);
+    expect(ids).toHaveLength(21);
+    expect(new Set(ids).size).toBe(21);
+    expect(ids.every((id) => QUESTION_MAP.has(id))).toBe(true);
+    expect(MOCK_PAPER_2.durationMinutes).toBe(90);
+    expect(MOCK_PAPER_2.totalScore).toBe(100);
+    expect(maxPaperScore(MOCK_PAPER_2)).toBe(100);
+    expect(validatePaper(MOCK_PAPER_2, ALL_QUESTIONS)).toEqual([]);
+    // 与卷一无重题
+    const paper1Ids = new Set(paperQuestionIds(MOCK_PAPER));
+    expect(ids.filter((id) => paper1Ids.has(id))).toEqual([]);
+  });
+
+  it('四大题分值：选择 16、填空 12、实验 42、计算 30', () => {
+    const bySection = new Map<string, number>();
+    for (const entry of paperEntries(MOCK_PAPER_2)) {
+      bySection.set(entry.sectionId, (bySection.get(entry.sectionId) ?? 0) + entry.points);
+    }
+    expect(bySection.get('choice')).toBe(16);
+    expect(bySection.get('fill')).toBe(12);
+    expect(bySection.get('experiment')).toBe(42);
+    expect(bySection.get('calculation')).toBe(30);
+    expect(bySection.get('experiment')! + bySection.get('calculation')!).toBe(72);
+  });
+
+  it('八大模块全部覆盖，题型与大题匹配', () => {
+    const byModule = new Map<string, number>();
+    for (const entry of paperEntries(MOCK_PAPER_2)) {
+      const question = QUESTION_MAP.get(entry.questionId)!;
+      byModule.set(question.moduleId, (byModule.get(question.moduleId) ?? 0) + entry.points);
+    }
+    expect(byModule.size).toBe(8);
+    expect([...byModule.values()].reduce((sum, value) => sum + value, 0)).toBe(100);
+    for (const section of MOCK_PAPER_2.sections) {
+      for (const id of section.questionIds) {
+        expect(section.pointsByQuestion[id]).toBeGreaterThan(0);
+        expect(QUESTION_MAP.get(id)?.type).toBe(
+          section.id === 'choice' ? 'choice' : section.id === 'fill' ? 'fill' : 'solve',
+        );
+      }
+    }
+  });
+
+  it('实验与计算题都有评分点', () => {
+    for (const section of MOCK_PAPER_2.sections) {
+      if (section.id !== 'experiment' && section.id !== 'calculation') continue;
+      for (const id of section.questionIds) {
+        const question = QUESTION_MAP.get(id)!;
+        expect(question.scoringPoints?.length, `${id} 缺少评分点`).toBeGreaterThan(0);
       }
     }
   });

@@ -9,6 +9,7 @@ import { workQuestions } from './work';
 import { electricityQuestions } from './electricity';
 import { magnetQuestions } from './magnet';
 import { paperQuestions } from './paper';
+import { paper2Questions } from './paper2';
 
 /** 训练题库（专项训练与诊断使用）。 */
 export const QUESTIONS: Question[] = [
@@ -22,8 +23,8 @@ export const QUESTIONS: Question[] = [
   ...magnetQuestions,
 ];
 
-/** 全部题目：训练题库 + 模考卷题目。 */
-export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...paperQuestions];
+/** 全部题目：训练题库 + 模考卷题目（两套仿真卷）。 */
+export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...paperQuestions, ...paper2Questions];
 
 export const QUESTION_MAP = new Map(ALL_QUESTIONS.map((question) => [question.id, question]));
 

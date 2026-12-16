@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MockApp from '../components/MockApp';
+import { MOCK_PAPER_2, paperQuestionIds } from '../data/papers';
+import { getQuestions } from '../data/questions';
+import { renderQuestionViews } from '../lib/math';
+import { withBase } from '../lib/paths';
+
+const questions = renderQuestionViews(getQuestions(paperQuestionIds(MOCK_PAPER_2)));
+---
+
+<BaseLayout
+  title="限时仿真考场（二）"
+  description="90 分钟、21 道题的实验计算强化仿真卷：实验探究 42 分、计算综合 30 分。客观题自动判分，实验与计算题按评分点自评，生成模块报告。"
+>
+  <div class="page-shell mock-page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <a href={withBase('/papers/')}>模考与真题</a>
+        <span>/</span>
+        <span>仿真考场（二）</span>
+      </nav>
+      <MockApp
+        paper={MOCK_PAPER_2}
+        questions={questions}
+        baseUrl={withBase('/')}
+        client:load
+      />
+    </div>
+  </div>
+</BaseLayout>
