@@ -4995,6 +4995,15 @@ textarea.field-input {
   width: min(340px, 40%);
 }
 
+.runner-topbar__draft {
+  display: flex;
+  align-items: flex-end;
+}
+
+.runner-topbar__draft .btn {
+  white-space: nowrap;
+}
+
 .runner-progress-copy {
   display: flex;
   justify-content: space-between;

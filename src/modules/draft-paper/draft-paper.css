@@ -1,0 +1,211 @@
+/* ============================================================
+   草稿纸模块样式（独立可移植）
+   仅依赖自身变量；引用宿主变量处均带 fallback，拷贝即用。
+   ============================================================ */
+
+.draft-panel {
+  --dp-ink: #102a43;
+  --dp-ink-2: #486581;
+  --dp-line: #d9d1c1;
+  --dp-line-soft: rgba(16, 42, 67, 0.1);
+  --dp-paper: #f7f4ec;
+  --dp-white: #fffdf8;
+  --dp-blue: #35689e;
+  --dp-gold: #b07a3c;
+  --dp-red: #c2413a;
+  --dp-radius: 16px;
+  --dp-shadow: 0 18px 50px rgba(16, 42, 67, 0.22);
+  --dp-font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid rgba(16, 42, 67, 0.16);
+  border-radius: var(--dp-radius);
+  background: var(--dp-white);
+  box-shadow: var(--dp-shadow);
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.draft-panel.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.draft-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--dp-line-soft);
+  background: linear-gradient(180deg, rgba(53, 104, 158, 0.08), rgba(53, 104, 158, 0.02));
+}
+
+.draft-panel__title {
+  font-family: var(--dp-font);
+  font-size: 16px;
+  color: var(--dp-ink);
+}
+
+.draft-panel__hint {
+  flex: 1;
+  font-size: 12px;
+  color: var(--dp-ink-2);
+  letter-spacing: 0.02em;
+}
+
+.draft-panel__close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--dp-line);
+  border-radius: 8px;
+  background: var(--dp-white);
+  color: var(--dp-ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.draft-panel__close:hover {
+  border-color: var(--dp-gold);
+  color: var(--dp-gold);
+}
+
+.draft-panel__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--dp-line-soft);
+}
+
+.draft-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 8px;
+  border-right: 1px solid var(--dp-line-soft);
+}
+
+.draft-tool-group--end {
+  margin-left: auto;
+  padding-right: 0;
+  border-right: 0;
+}
+
+.draft-tool {
+  padding: 5px 10px;
+  border: 1px solid var(--dp-line);
+  border-radius: 8px;
+  background: var(--dp-white);
+  color: var(--dp-ink);
+  font-family: var(--dp-font);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.draft-tool:hover:not(:disabled) {
+  border-color: var(--dp-blue);
+}
+
+.draft-tool.is-active {
+  border-color: var(--dp-blue);
+  background: rgba(53, 104, 158, 0.12);
+  color: var(--dp-blue);
+  font-weight: 600;
+}
+
+.draft-tool:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.draft-color {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(16, 42, 67, 0.25);
+}
+
+.draft-color.is-active {
+  border-color: var(--dp-gold);
+  box-shadow: inset 0 0 0 1px rgba(16, 42, 67, 0.25), 0 0 0 2px rgba(176, 122, 60, 0.35);
+}
+
+.draft-size {
+  min-width: 34px;
+  padding: 5px 7px;
+  border: 1px solid var(--dp-line);
+  border-radius: 8px;
+  background: var(--dp-white);
+  color: var(--dp-ink-2);
+  font-family: var(--dp-font);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.draft-size.is-active {
+  border-color: var(--dp-ink);
+  background: rgba(16, 42, 67, 0.08);
+  color: var(--dp-ink);
+  font-weight: 600;
+}
+
+.draft-panel__canvas {
+  position: relative;
+  background-color: var(--dp-white);
+  /* 方格纸底纹（笔画画在透明 canvas 上，格线由 CSS 提供） */
+  background-image:
+    linear-gradient(rgba(53, 104, 158, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53, 104, 158, 0.13) 1px, transparent 1px),
+    linear-gradient(rgba(53, 104, 158, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53, 104, 158, 0.07) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+.draft-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  touch-action: none;
+  cursor: crosshair;
+  outline: none;
+}
+
+.draft-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--dp-blue);
+}
+
+@media (max-width: 720px) {
+  .draft-panel {
+    right: 8px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 8px;
+    width: auto;
+  }
+
+  .draft-panel__hint {
+    display: none;
+  }
+
+  .draft-tool-group--end {
+    margin-left: 0;
+  }
+}

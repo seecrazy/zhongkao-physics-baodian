@@ -13,6 +13,7 @@ import {
 import type { MockSession, MockResponses } from '../lib/types';
 import { useSettings } from './hooks';
 import { ChoiceOptions, FillAnswer, MathHtml, SolutionBlock } from './question/QuestionParts';
+import ReactDraftPaper from '../modules/draft-paper/ReactDraftPaper';
 
 interface Props {
   paper: Paper;
@@ -51,6 +52,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
   const [remaining, setRemaining] = useState(paper.durationMinutes * 60);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [draftOpen, setDraftOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -381,10 +383,25 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
               <span style={{ width: `${Math.round((answeredCount / entries.length) * 100)}%` }}></span>
             </div>
           </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            aria-expanded={draftOpen}
+            onClick={() => setDraftOpen((open) => !open)}
+          >
+            {draftOpen ? '收起草稿纸' : '✎ 草稿纸'}
+          </button>
           <button type="button" className="btn btn--red btn--sm" onClick={() => setConfirmSubmit(true)}>
             交卷
           </button>
         </header>
+
+        <ReactDraftPaper
+          visible={draftOpen}
+          onClose={() => setDraftOpen(false)}
+          storageKey={`zkwl:draft:mock:${paper.id}`}
+          title="草稿纸 · 演算"
+        />
 
         <div className="mock-exam-layout">
           <main className="mock-exam-main">

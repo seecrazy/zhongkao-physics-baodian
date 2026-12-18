@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：7 文件 / 77 条测试
+npm test           # Vitest：8 文件 / 93 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -105,6 +105,21 @@ checks: ["30 秒自检问题"]
 
 `src/styles/global.css` 的 `:root` 令牌（见 DESIGN.md 第 3 节）。铜色 `--gold: #b07a3c`、电光蓝 `--blue: #35689e`、蓝黑墨 `--ink: #102a43`。改色后请检查焦点环与对比度。
 
+### 4.7 草稿纸模块（独立可移植）
+
+`src/modules/draft-paper/` 四个文件自成一体，**移植到其他项目只需整目录拷贝**（详见模块内 `README.md`）：
+
+| 文件 | 职责 |
+| --- | --- |
+| `core.ts` | 纯逻辑（笔画、撤销 / 重做、擦除命中、序列化），零依赖，可单测 |
+| `ReactDraftPaper.tsx` | 悬浮面板组件（画笔 / 橡皮 / 快捷键 / 持久化 / PNG 导出） |
+| `draft-paper.css` | 全部样式（自带 `--dp-*` 变量与 fallback，类名前缀 `draft-`） |
+| `README.md` | 使用说明（Props、快捷键、移植边界） |
+
+- 集成点：`QuestionRunner`（练习顶栏）、`MockApp`（模考 toolbar，`storageKey` 按 `paperId`）、`DiagnosticApp`（诊断 quiz）。
+- `storageKey` 由调用方传入（本项目 `zkwl:draft:*`）；面板组件始终挂载、仅控制显隐，保证书写内容不因关闭丢失。
+- 改动后必跑 `npm test`（`core.test.ts` 覆盖撤销栈、擦除、序列化容错）。
+
 ## 5. 数据状态
 
 ### 5.1 localStorage 键
@@ -115,8 +130,12 @@ checks: ["30 秒自检问题"]
 | `zkwl:progress:v1` | 答题记录、微课完成度、活跃度、模考记录、每日作答统计 `daily`（趋势图用，旧数据无此字段时自动降级） |
 | `zkwl:mistakes:v1` | 错题与复习调度（1/3/7/21/45 天间隔） |
 | `zkwl:mock-session:v1` | 进行中的模考场（计时、作答、自评） |
+| `zkwl:draft:practice` | 练习草稿纸（当前画面笔画，不含撤销栈） |
+| `zkwl:draft:mock:<paperId>` | 模考草稿纸（按卷隔离，如 `zkwl:draft:mock:paper-2`） |
+| `zkwl:draft:diagnostic` | 诊断草稿纸 |
 
 另有事件名 `zkwl:data-changed`，组件间通过 `window.dispatchEvent` 同步状态。
+草稿纸键不参与备份导出（属演算草稿，非学习记录）。
 
 ### 5.2 备份 / 恢复
 
@@ -143,6 +162,7 @@ npm test
 | `src/lib/__tests__/progress.test.ts` | 模块掌握度、分制与目标标签、每日正确率累加与 30 天趋势序列 |
 | `src/lib/__tests__/quiz.test.ts` | 物理答案归一化（单位、上下标、LaTeX） |
 | `src/lib/__tests__/date.test.ts` | 日期工具 |
+| `src/modules/draft-paper/__tests__/core.test.ts` | 草稿纸：绘制、撤销 / 重做、擦除命中与恢复、清空、序列化往返与容错、栈裁剪与笔画上限 |
 
 ### 改动后必跑
 

@@ -9,6 +9,7 @@ import { diagnosticTierLabel } from '../../lib/diagnostic';
 import { addMistake, loadProgress, recordAttempt, setMistakeErrorType } from '../../lib/storage';
 import type { AttemptRecord, QuestionResponse } from '../../lib/types';
 import { ChoiceOptions, FillAnswer, MathHtml, SolutionBlock, ErrorCausePicker } from '../question/QuestionParts';
+import ReactDraftPaper from '../../modules/draft-paper/ReactDraftPaper';
 
 export type AnswerResult = 'correct' | 'incorrect';
 
@@ -145,6 +146,7 @@ export default function QuestionRunner({
   const [solveNotes, setSolveNotes] = useState<Record<string, string>>({});
   const [errorTypes, setErrorTypes] = useState<Record<string, string>>({});
   const [finished, setFinished] = useState(false);
+  const [draftOpen, setDraftOpen] = useState(false);
   const recorded = useRef(new Set<string>());
   const completedRef = useRef(false);
 
@@ -334,6 +336,16 @@ export default function QuestionRunner({
             <span style={{ width: `${percent}%` }}></span>
           </div>
         </div>
+        <div className="runner-topbar__draft">
+          <button
+            type="button"
+            className="btn btn--ghost"
+            aria-expanded={draftOpen}
+            onClick={() => setDraftOpen((open) => !open)}
+          >
+            {draftOpen ? '收起草稿纸' : '✎ 草稿纸演算'}
+          </button>
+        </div>
       </header>
 
       <div className="runner-layout">
@@ -511,6 +523,13 @@ export default function QuestionRunner({
           </div>
         </aside>
       </div>
+
+      <ReactDraftPaper
+        visible={draftOpen}
+        onClose={() => setDraftOpen(false)}
+        storageKey="zkwl:draft:practice"
+        title="草稿纸 · 演算"
+      />
     </section>
   );
 }

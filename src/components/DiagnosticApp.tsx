@@ -12,6 +12,7 @@ import { addMistake, saveDiagnostic } from '../lib/storage';
 import type { DiagnosticResult, LearningGoal, QuestionResponse } from '../lib/types';
 import { useProgress, useSettings } from './hooks';
 import { MathHtml, ChoiceOptions, FillAnswer, SolutionBlock } from './question/QuestionParts';
+import ReactDraftPaper from '../modules/draft-paper/ReactDraftPaper';
 
 interface Props {
   questions: QuestionView[];
@@ -46,6 +47,7 @@ export default function DiagnosticApp({ questions, baseUrl, initialGoal }: Props
   const [responses, setResponses] = useState<Record<string, QuestionResponse>>({});
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [draftOpen, setDraftOpen] = useState(false);
   const [mistakesAdded, setMistakesAdded] = useState(false);
 
   const savedDiagnostic = progress?.diagnostic ?? null;
@@ -239,7 +241,22 @@ export default function DiagnosticApp({ questions, baseUrl, initialGoal }: Props
             </div>
             <span>{answeredCount} 已作答</span>
           </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            aria-expanded={draftOpen}
+            onClick={() => setDraftOpen((open) => !open)}
+          >
+            {draftOpen ? '收起草稿纸' : '✎ 草稿纸'}
+          </button>
         </header>
+
+        <ReactDraftPaper
+          visible={draftOpen}
+          onClose={() => setDraftOpen(false)}
+          storageKey="zkwl:draft:diagnostic"
+          title="草稿纸 · 演算"
+        />
 
         {current && (
           <article className="question-card question-card--diagnostic">
