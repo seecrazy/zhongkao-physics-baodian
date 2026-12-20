@@ -33,10 +33,10 @@ describe('学习模块与微课', () => {
 });
 
 describe('题库完整性', () => {
-  it('共 109 道原创题，46 道模考题（两套卷），ID 唯一', () => {
-    expect(QUESTIONS).toHaveLength(109);
-    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(109);
-    expect(QUESTION_MAP.size).toBe(155);
+  it('共 133 道原创题，46 道模考题（两套卷），ID 唯一', () => {
+    expect(QUESTIONS).toHaveLength(133);
+    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(133);
+    expect(QUESTION_MAP.size).toBe(179);
   });
 
   it('每道题都有题干、答案、解析与提示', () => {
@@ -79,7 +79,7 @@ describe('题库完整性', () => {
     expect(counts.basic).toBeGreaterThan(0);
     expect(counts.medium).toBeGreaterThan(0);
     expect(counts.hard).toBeGreaterThan(0);
-    expect(counts.basic + counts.medium + counts.hard).toBe(109);
+    expect(counts.basic + counts.medium + counts.hard).toBe(133);
   });
 
   it('每道题的 moduleId 与 lessonId 属于同一模块', () => {

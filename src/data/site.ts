@@ -12,7 +12,7 @@ export const NAV_ITEMS = [
   { href: '/path', label: '满分路线' },
   { href: '/map', label: '知识地图' },
   { href: '/practice', label: '专项训练' },
-  { href: '/mock', label: '限时模考' },
+  { href: '/mocks', label: '限时模考' },
   { href: '/review', label: '错题本' },
   { href: '/formulas', label: '公式速查' },
 ] as const;
@@ -148,7 +148,7 @@ export const ROADMAP_STAGES = [
     description: '用完整限时卷训练时间分配、答题顺序与检查顺序。模考后必须做错因复盘，而不是只看分数。',
     deliverables: ['限时模拟卷', '时间分配报告', '考前检查清单'],
     gate: '连续两次达到目标分数区间',
-    href: '/mock',
+    href: '/mocks',
     cta: '进入考场模式',
   },
 ];
@@ -203,7 +203,7 @@ export const FOOTER_LINKS = [
   { href: '/path', label: '满分路线' },
   { href: '/map', label: '知识地图' },
   { href: '/diagnose', label: '满分诊断' },
-  { href: '/mock', label: '限时模考' },
+  { href: '/mocks', label: '限时模考' },
   { href: '/formulas', label: '公式速查' },
   { href: '/progress', label: '学习报告' },
   { href: '/about', label: '关于与说明' },

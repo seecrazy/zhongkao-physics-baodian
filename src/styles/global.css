@@ -10878,3 +10878,268 @@ textarea.field-input {
   color: var(--gold);
 }
 /* accessibility-contrast-pass-end */
+
+/* ── 模考大厅 /mocks/（200 套智能组卷） ───────────────────── */
+.mocks-page-shell {
+  padding-bottom: 96px;
+}
+
+.mocks-hall__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0 20px;
+  padding: 16px 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.mocks-hall__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  appearance: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--paper-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--gold);
+  color: var(--gold-deep);
+}
+
+.chip--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.chip--active:hover {
+  color: var(--white);
+}
+
+.mocks-hall__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.mocks-hall__jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mocks-hall__jump input {
+  width: 96px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  background: var(--paper-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.mocks-hall__jump input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.mocks-hall__note {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.mocks-hall__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.mocks-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 18px 16px 16px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background:
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 100% 24px,
+    var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mocks-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-sm);
+}
+
+.mocks-card--done {
+  border-color: rgba(46, 125, 110, 0.5);
+}
+
+.mocks-card__no {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold-deep);
+  letter-spacing: 0.04em;
+}
+
+.mocks-card__label {
+  font-size: 15px;
+}
+
+.mocks-card__meta {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.mocks-card__badge {
+  margin-top: 4px;
+  padding: 2px 10px;
+  font-size: 12px;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 999px;
+}
+
+.mocks-hall__empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ── 组卷考场 ─────────────────────────────────────────────── */
+.mocks-exam__bar {
+  position: sticky;
+  top: calc(var(--nav-height) + 8px);
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 8px 0 20px;
+  padding: 12px 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.mocks-exam__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mocks-exam__title strong {
+  font-size: 16px;
+}
+
+.mocks-exam__title span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mocks-exam__loading,
+.mocks-exam__error {
+  padding: 48px 24px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+  background: var(--white);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+}
+
+.mocks-exam__error {
+  color: var(--red-deep);
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.mocks-exam__error .btn {
+  margin-left: 12px;
+}
+
+@media (max-width: 720px) {
+  .mocks-hall__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mocks-hall__tools {
+    justify-content: space-between;
+  }
+
+  .mocks-exam__bar {
+    position: static;
+  }
+}
+
+.paper-hall-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 10px 0 34px;
+  padding: 26px 28px;
+  background:
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 100% 26px,
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0 / 26px 100%,
+    var(--white);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.paper-hall-banner h2 {
+  margin: 10px 0 8px;
+  font-size: 24px;
+}
+
+.paper-hall-banner p {
+  max-width: 640px;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}

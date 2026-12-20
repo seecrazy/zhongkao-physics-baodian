@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MocksHall from '../../components/MocksHall';
+import { GENERATED_SET_COUNT, PAPER_TEMPLATES, listPaperSets } from '../../lib/paperGen';
+import { withBase } from '../../lib/paths';
+
+const sets = listPaperSets();
+const templates = PAPER_TEMPLATES.map((template) => ({
+  id: template.id,
+  label: template.label,
+}));
+---
+
+<BaseLayout
+  title="模考大厅 · 200 套智能组卷"
+  description={`中考物理限时模考大厅：${GENERATED_SET_COUNT} 套由 179 道原创题库按固定种子组出的仿真卷，三种卷型轮换、八大模块全覆盖，90 分钟 100 分制，客观题自动判分、大题按评分点自评。`}
+>
+  <div class="page-shell mocks-page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <a href={withBase('/papers/')}>模考与真题</a>
+        <span>/</span>
+        <span>模考大厅</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Mock hall</span>
+          <h1>{GENERATED_SET_COUNT} 套仿真卷，<br />每一套都不重样。</h1>
+          <p class="page-hero__lead">
+            三套卷型轮换组卷，八大模块全覆盖；同一套号永远是同一张卷——
+            可以放心重考、分享链接，也能对照两次成绩看进步。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>组卷规则</strong>
+          固定种子确定性生成：题型结构、100 分分值、模块覆盖均通过校验后才会出现在大厅。
+          手写卷一、卷二仍在
+          <a href={withBase('/papers/')}>模考与真题</a> 页。
+        </aside>
+      </header>
+
+      <MocksHall sets={sets} templates={templates} baseUrl={withBase('/')} client:load />
+    </div>
+  </div>
+</BaseLayout>

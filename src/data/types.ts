@@ -22,6 +22,8 @@ export interface Question {
   hint: string;
   commonMistake?: string;
   scoringPoints?: string[];
+  /** solve 题归属：实验探究 or 计算综合（组卷时按 section 分配，仅 solve 题需要）。 */
+  solveKind?: 'experiment' | 'calculation';
   source?: string;
   estimatedSeconds?: number;
 }

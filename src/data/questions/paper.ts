@@ -386,6 +386,7 @@ export const paperQuestions: Question[] = [
     difficulty: 2,
     tier: 'medium',
     type: 'solve',
+    solveKind: 'experiment',
     stem: '在“探究凸透镜成像规律”实验中，蜡烛、透镜、光屏依次放置在光具座上，透镜焦距 $f=10\\,\\text{cm}$。\n（1）实验前应调节烛焰、透镜、光屏三者的中心大致在同一高度，目的是 ______。\n（2）将蜡烛移至距透镜 $25\\,\\text{cm}$ 处，移动光屏，光屏上得到清晰的像。此时成的是倒立、______（选填“放大”“缩小”）的实像，生活中的应用是 ______。\n（3）保持透镜位置不变，把蜡烛向透镜方向移动 $5\\,\\text{cm}$，为再次得到清晰的像，光屏应向 ______（选填“靠近”“远离”）透镜的方向移动。',
     answer: '使像成在光屏中央；缩小；照相机；远离',
     solution:
@@ -408,6 +409,7 @@ export const paperQuestions: Question[] = [
     difficulty: 2,
     tier: 'medium',
     type: 'solve',
+    solveKind: 'experiment',
     stem: '小明测量一块小石块的密度。\n（1）把天平放在水平台上，游码归零后，发现指针偏右，应将平衡螺母向 ______ 调节。\n（2）用天平测得石块质量为 $54\\,\\text{g}$；在量筒中倒入 $30\\,\\text{mL}$ 水，放入石块后水面到达 $50\\,\\text{mL}$。石块的密度为多少？\n（3）若先测体积、后测质量，测得的密度值将偏 ______，理由是什么？',
     answer: '左；3×10³ kg/m³（或 3 g/cm³）；偏大；石块沾水使测得质量偏大',
     solution:
@@ -430,6 +432,7 @@ export const paperQuestions: Question[] = [
     difficulty: 2,
     tier: 'medium',
     type: 'solve',
+    solveKind: 'experiment',
     stem: '某同学用“称重法”探究浮力大小与哪些因素有关：把挂在弹簧测力计下的金属块分别浸入水和酒精中，数据如下表（$g$ 取 $10\\,\\text{N/kg}$）。\n空气中重力 $G=8\\,\\text{N}$；浸没在水中时示数 $5\\,\\text{N}$；浸没在酒精中时示数 $5.4\\,\\text{N}$。\n（1）金属块浸没在水中受到的浮力是多少？\n（2）比较两次浮力大小，说明浮力与 ______ 有关。\n（3）若金属块的体积为 $300\\,\\text{cm}^{3}$，把它浸没在水中（未触底），浮力的理论值是多少？与（1）一致吗？',
     answer: '3 N；液体密度；3 N，一致',
     solution:
@@ -451,6 +454,7 @@ export const paperQuestions: Question[] = [
     difficulty: 3,
     tier: 'hard',
     type: 'solve',
+    solveKind: 'experiment',
     stem: '在“伏安法测定值电阻”的实验中，电源电压恒为 $6\\,\\text{V}$，待测电阻约 $10\\,\\Omega$，滑动变阻器规格为“$20\\,\\Omega\\ 1\\,\\text{A}$”。\n（1）电流表应选择 $0\\sim0.6\\,\\text{A}$ 量程还是 $0\\sim3\\,\\text{A}$ 量程？为什么？\n（2）闭合开关前，滑片应置于阻值 ______ 端。\n（3）某次测量电压表读数 $2.5\\,\\text{V}$、电流表读数 $0.24\\,\\text{A}$，该次测得电阻约为多少？\n（4）多次测量求平均值的目的是什么？',
     answer: '0～0.6 A；最大（阻值最大）；约 10.4 Ω；减小误差',
     solution:
@@ -474,6 +478,7 @@ export const paperQuestions: Question[] = [
     difficulty: 3,
     tier: 'hard',
     type: 'solve',
+    solveKind: 'calculation',
     stem: '用如图所示的滑轮组（绳子段数 $n=4$）匀速提升重为 $1000\\,\\text{N}$ 的物体，物体在 $20\\,\\text{s}$ 内上升了 $4\\,\\text{m}$，实际拉力为 $300\\,\\text{N}$。（$g$ 取 $10\\,\\text{N/kg}$）\n（1）求拉力做的总功。\n（2）求滑轮组的机械效率。\n（3）求拉力的功率。',
     answer: '4800 J；83.3%；240 W',
     solution:
@@ -497,6 +502,7 @@ export const paperQuestions: Question[] = [
     difficulty: 3,
     tier: 'hard',
     type: 'solve',
+    solveKind: 'calculation',
     stem: '一个平底圆柱形容器置于水平桌面上，容器底面积为 $100\\,\\text{cm}^{2}$，内盛有深 $0.3\\,\\text{m}$ 的水。现将一个质量为 $2\\,\\text{kg}$、体积为 $500\\,\\text{cm}^{3}$ 的实心金属块轻轻放入水中（水未溢出，$g$ 取 $10\\,\\text{N/kg}$）。\n（1）求水对容器底的压强。\n（2）求金属块的重力。\n（3）金属块沉底后，求水对容器底增加的压强与压力。',
     answer: '3000 Pa；20 N；500 Pa、5 N',
     solution:
@@ -519,6 +525,7 @@ export const paperQuestions: Question[] = [
     difficulty: 3,
     tier: 'hard',
     type: 'solve',
+    solveKind: 'calculation',
     stem: '某电热饮水机的电路中，电阻 $R_{1}$、$R_{2}$ 串联，开关 $\\text{S}$ 与 $R_{2}$ 并联，电源电压恒为 $220\\,\\text{V}$。开关 $\\text{S}$ 断开时为保温挡，功率为 $220\\,\\text{W}$；开关 $\\text{S}$ 闭合时为加热挡，功率为 $1100\\,\\text{W}$。\n（1）求保温挡电路中的电流。\n（2）求 $R_{1}$ 与 $R_{2}$ 的阻值。\n（3）加热挡工作 $5\\,\\text{min}$ 消耗多少电能？',
     answer: '1 A；R₁=44 Ω、R₂=176 Ω；3.3×10⁵ J',
     solution:

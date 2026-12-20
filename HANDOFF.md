@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：8 文件 / 93 条测试
+npm test           # Vitest：9 文件 / 101 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -120,6 +120,20 @@ checks: ["30 秒自检问题"]
 - `storageKey` 由调用方传入（本项目 `zkwl:draft:*`）；面板组件始终挂载、仅控制显隐，保证书写内容不因关闭丢失。
 - 改动后必跑 `npm test`（`core.test.ts` 覆盖撤销栈、擦除、序列化容错）。
 
+### 4.8 模考大厅与 200 套智能组卷
+
+| 文件 | 职责 |
+| --- | --- |
+| `src/lib/paperGen.ts` | 组卷生成器：mulberry32 固定种子、三种卷型轮换（`PAPER_TEMPLATES`）、约束组卷、`validateGeneratedPaper` 自检、`listPaperSets` 大厅元数据、`GENERATED_SET_COUNT = 200` |
+| `src/pages/mocks/index.astro` | 大厅页（构建期调用 `listPaperSets()` 生成 200 张卡片数据） |
+| `src/pages/mocks/[setNo].json.ts` | 构建期 JSON 端点，输出 `/mocks/gen-001.json … gen-200.json`（试卷 + KaTeX 题面） |
+| `src/components/MocksHall.tsx` | 大厅岛组件：卷型筛选 / 随机 / 跳号 / 已考徽章 / `?set=NNN` 进考场（懒加载 JSON 后复用 `MockApp`） |
+
+- **组卷规则**：同 `setNo` 永远同一张卷（可分享、可重考）；卷型按 `(setNo - 1) % 3` 轮换；约束=同卷不重复、八大模块全覆盖、分值合计 100、experiment / calculation 区只放对应 `solveKind` 的题。改题库后无需改组卷代码，生成器会自动适配（约束无解时生成期自检会失败并报错）。
+- **题库依赖**：组卷从全部 179 道题抽取（选择 88 / 填空 51 / solve 40）。新增大题时给 `type: 'solve'` 加 `solveKind: 'experiment' | 'calculation'` 并在 `topics.ts` 登记知识点即可入池。
+- **考场会话**：`paperId = gen-XXX`，与卷一 `paper-1`、卷二共用 `zkwl:mock-session:v1`（同一时刻只保存一场）；成绩进 `progress.mockAttempts`，大厅据此显示「已考 N 分」。
+- 改动后必跑 `npm test`（`paperGen.test.ts` 覆盖确定性、200 套合规且两两不同、模板轮换）。
+
 ## 5. 数据状态
 
 ### 5.1 localStorage 键
@@ -155,7 +169,7 @@ npm test
 
 | 文件 | 覆盖 |
 | --- | --- |
-| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、109 题、56 知识点全覆盖、16 诊断题、两套卷结构与分值均衡（卷二无重题、大题带评分点）、26 条公式 |
+| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、133 题、56 知识点全覆盖、16 诊断题、两套卷结构与分值均衡（卷二无重题、大题带评分点）、26 条公式 |
 | `src/lib/__tests__/mock.test.ts` | 卷面校验、两套卷判分与满分场景、自评限制、80/100/120 折算 |
 | `src/lib/__tests__/diagnostic.test.ts` | 诊断评分、分层、7 天计划、最弱模块 |
 | `src/lib/__tests__/review.test.ts` | 复习阶段推进与到期计算 |
@@ -163,6 +177,7 @@ npm test
 | `src/lib/__tests__/quiz.test.ts` | 物理答案归一化（单位、上下标、LaTeX） |
 | `src/lib/__tests__/date.test.ts` | 日期工具 |
 | `src/modules/draft-paper/__tests__/core.test.ts` | 草稿纸：绘制、撤销 / 重做、擦除命中与恢复、清空、序列化往返与容错、栈裁剪与笔画上限 |
+| `src/lib/__tests__/paperGen.test.ts` | 组卷生成器：setNo 范围、同 seed 确定性、200 套结构合规（100 分 / 模块覆盖 / 题型分值）、200 套两两不同、模板轮换与元数据、同卷不重复 |
 
 ### 改动后必跑
 
@@ -207,7 +222,7 @@ Pagefind 索引只在 `npm run build` 后生成。开发服务器下属正常现
 
 ## 8. 发布前检查清单
 
-- [ ] `npm run validate` 全绿（check 0 errors / 62 测试通过 / 构建成功）
+- [ ] `npm run validate` 全绿（check 0 errors / 101 测试通过 / 构建成功）
 - [ ] `node scripts/crawl.mjs` 无 404
 - [ ] 浏览器走一遍：诊断 → 训练 → 模考 → 错题 → 报告
 - [ ] 390 / 768 / 1280 三档宽度无溢出

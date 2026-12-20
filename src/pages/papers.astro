@@ -79,10 +79,26 @@ const cardData = cards.map((card) => {
           </p>
         </div>
         <aside class="page-hero__aside">
-          <strong>现有 2 套原创仿真卷</strong>
-          我们不把自编题包装成“历年真题”。真题专区会在标注年份、地区和来源后开放。
+          <strong>2 套手写卷 + 200 套智能组卷</strong>
+          我们不把自编题包装成“历年真题”。真题专区会在标注年份、地区和来源后开放；
+          另有<a href={withBase('/mocks/')}>模考大厅</a>，从 179 道原创题库按固定种子组出 200 套不重样的仿真卷。
         </aside>
       </header>
+
+      <section class="paper-hall-banner">
+        <div>
+          <span class="tag tag--gold">新增 · 智能组卷</span>
+          <h2>模考大厅：200 套不重样的仿真卷</h2>
+          <p>
+            从 179 道原创题（含 40 道实验与计算大题）按固定种子组卷，三种卷型轮换、八大模块全覆盖；
+            同一套号永远是同一张卷，可重考、可分享链接。选择填空自动判分，大题按评分点自评。
+          </p>
+        </div>
+        <a class="btn btn--ink btn--lg" href={withBase('/mocks/')}>
+          进入模考大厅
+          <span class="btn-arrow" aria-hidden="true">↗</span>
+        </a>
+      </section>
 
       {cardData.map((card) => (
       <section class="paper-feature-section">
@@ -221,7 +237,8 @@ const cardData = cards.map((card) => {
           <p>强提醒：开始后会连续计时，请先准备好草稿纸和安静环境。</p>
         </div>
         <div class="paper-final-cta__actions">
-          <a class="btn btn--gold btn--lg" href={withBase('/mock/')}>卷一 · 通用仿真 90 分钟 ↗</a>
+          <a class="btn btn--gold btn--lg" href={withBase('/mocks/')}>模考大厅 · 200 套智能组卷 ↗</a>
+          <a class="btn btn--ghost btn--lg" href={withBase('/mock/')}>卷一 · 通用仿真 90 分钟 ↗</a>
           <a class="btn btn--ghost btn--lg" href={withBase('/mock2/')}>卷二 · 实验计算强化 ↗</a>
         </div>
       </div>
