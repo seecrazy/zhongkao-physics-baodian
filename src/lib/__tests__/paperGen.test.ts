@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ALL_QUESTIONS } from '../../data/questions';
 import {
   GENERATED_SET_COUNT,
   PAPER_TEMPLATES,
@@ -6,6 +7,7 @@ import {
   generatePaperSet,
   listPaperSets,
   paperSetMeta,
+  questionUsage,
   validateGeneratedPaper,
 } from '../paperGen';
 
@@ -87,5 +89,46 @@ describe('组卷生成器 paperGen', () => {
       const ids = paper.sections.flatMap((section) => section.questionIds);
       expect(new Set(ids).size).toBe(ids.length);
     }
+  });
+
+  it('频次均衡：200 套摊平题次，全部题目都被用上且单题频次极差 ≤ 2', () => {
+    const usage = questionUsage();
+    const groups = new Map<string, number[]>();
+    for (const question of ALL_QUESTIONS) {
+      const key =
+        question.type === 'solve' ? `solve:${question.solveKind ?? 'experiment'}` : question.type;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(usage.get(question.id) ?? 0);
+    }
+
+    const expected: Record<string, number> = {
+      choice: 0,
+      fill: 0,
+      'solve:experiment': 0,
+      'solve:calculation': 0,
+    };
+    for (let setNo = 1; setNo <= GENERATED_SET_COUNT; setNo += 1) {
+      const template = PAPER_TEMPLATES[(setNo - 1) % PAPER_TEMPLATES.length];
+      expected.choice += template.choice;
+      expected.fill += template.fill;
+      expected['solve:experiment'] += template.experiment;
+      expected['solve:calculation'] += template.calculation;
+    }
+
+    for (const [key, total] of Object.entries(expected)) {
+      const counts = groups.get(key) ?? [];
+      expect(counts.length, `${key} 池为空`).toBeGreaterThan(0);
+      expect(
+        counts.reduce((sum, count) => sum + count, 0),
+        `${key} 题次合计`,
+      ).toBe(total);
+      const min = Math.min(...counts);
+      const max = Math.max(...counts);
+      expect(min, `${key} 存在从未入卷的冷门题`).toBeGreaterThan(0);
+      expect(max - min, `${key} 使用频次极差过大`).toBeLessThanOrEqual(2);
+    }
+
+    const uncovered = ALL_QUESTIONS.filter((question) => (usage.get(question.id) ?? 0) === 0);
+    expect(uncovered.map((question) => question.id)).toEqual([]);
   });
 });

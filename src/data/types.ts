@@ -6,6 +6,8 @@ export type QuestionTier = 'basic' | 'medium' | 'hard';
 export interface Question {
   id: string;
   moduleId: ModuleId;
+  /** 主知识点标签：新题直接写在题内（必须完全匹配 modules.ts 中该模块的 topics 之一）。 */
+  topic?: string;
   lessonId: string;
   difficulty: 1 | 2 | 3 | 4 | 5;
   tier: QuestionTier;

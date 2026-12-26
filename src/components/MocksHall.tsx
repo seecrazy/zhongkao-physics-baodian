@@ -228,7 +228,7 @@ export default function MocksHall({ sets, templates, baseUrl }: Props) {
       </div>
 
       <p className="mocks-hall__note">
-        每套卷由 179 道原创题库按固定种子组出：同套号永远是同一张卷，可放心重考与分享；
+        每套卷由 1699 道原创题库按固定种子组出：同套号永远是同一张卷，可放心重考与分享；
         选择填空交卷自动判分，实验与计算题按评分点自评，成绩计入本机进度。
       </p>
 

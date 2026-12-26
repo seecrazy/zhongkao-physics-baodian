@@ -33,15 +33,15 @@ describe('学习模块与微课', () => {
 });
 
 describe('题库完整性', () => {
-  it('共 133 道原创题，46 道模考题（两套卷），ID 唯一', () => {
-    expect(QUESTIONS).toHaveLength(133);
-    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(133);
-    expect(QUESTION_MAP.size).toBe(179);
+  it('共 1653 道原创题，46 道模考题（两套卷），ID 唯一', () => {
+    expect(QUESTIONS).toHaveLength(1653);
+    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(1653);
+    expect(QUESTION_MAP.size).toBe(1699);
   });
 
   it('每道题都有题干、答案、解析与提示', () => {
     for (const question of QUESTIONS) {
-      expect(question.id).toMatch(/^(sl|ht|dn|mv|pr|wk|el|mg)-\d{2}$/);
+      expect(question.id).toMatch(/^(sl|ht|dn|mv|pr|wk|el|mg)-\d{2,3}$/);
       expect(question.stem.trim().length).toBeGreaterThan(0);
       expect(question.answer.trim().length).toBeGreaterThan(0);
       expect(question.solution.trim().length).toBeGreaterThan(0);
@@ -79,7 +79,7 @@ describe('题库完整性', () => {
     expect(counts.basic).toBeGreaterThan(0);
     expect(counts.medium).toBeGreaterThan(0);
     expect(counts.hard).toBeGreaterThan(0);
-    expect(counts.basic + counts.medium + counts.hard).toBe(133);
+    expect(counts.basic + counts.medium + counts.hard).toBe(1653);
   });
 
   it('每道题的 moduleId 与 lessonId 属于同一模块', () => {

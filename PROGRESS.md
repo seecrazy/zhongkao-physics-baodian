@@ -1,10 +1,10 @@
 # 实施进度 — 中考物理满分宝典
 
-> 最后更新：2026-12-20
+> 最后更新：2026-12-26
 
 ## 1. 范围与目标
 
-交付一个可部署到 GitHub Pages 的静态站点「中考物理满分宝典」：八大模块、18 节微课、133 道训练题、16 道诊断题、两套手写仿真卷（25 + 21 题）与 200 套固定种子智能组卷、26 条公式、56 个知识点标签，含诊断、训练、模考、错题复习、学习报告与全站搜索的完整闭环。无后端、无登录，数据存本机 localStorage。
+交付一个可部署到 GitHub Pages 的静态站点「中考物理满分宝典」：八大模块、18 节微课、1653 道训练题（全站题池 1699 道）、16 道诊断题、两套手写仿真卷（25 + 21 题）与 200 套固定种子智能组卷（跨套频次均衡）、26 条公式、56 个知识点标签，含诊断、训练、模考、错题复习、学习报告与全站搜索的完整闭环。无后端、无登录，数据存本机 localStorage。
 
 ## 2. 状态总览
 
@@ -12,8 +12,8 @@
 | --- | --- |
 | 方案设计（DESIGN.md） | ✅ 完成 |
 | 工程脚手架（Astro 7 + React 19 + MDX + KaTeX + Pagefind + Vitest） | ✅ 完成 |
-| 题库：8 个模块 133 道训练题（新增 24 道实验与计算大题，全站 solve 池 16 → 40） | ✅ 完成 |
-| 知识点标签体系：56 个知识点 × 179 道题全覆盖 | ✅ 完成 |
+| 题库：8 个模块 1653 道训练题（每模块新增 190 道：选择 100 / 填空 40 / 实验探究 25 / 计算综合 25；全站题池 1699 道） | ✅ 完成 |
+| 知识点标签体系：56 个知识点 × 1699 道题全覆盖（题内嵌 `topic` 字段 + 旧题映射合并） | ✅ 完成 |
 | 诊断：16 题（八大模块各 2 题）+ 7 天修复计划 | ✅ 完成 |
 | 仿真卷一：25 题 / 100 分 / 90 分钟 / 4 大题 | ✅ 完成 |
 | 仿真卷二：21 题 / 实验计算强化 / 大题占 72 分 | ✅ 完成 |
@@ -22,8 +22,8 @@
 | 17 个页面文案与结构（含 `/mocks/` 模考大厅） | ✅ 完成 |
 | 18 节微课 MDX | ✅ 完成 |
 | 视觉主题（实验记录本 × 方格纸 × 蓝墨批注 × 铜色校验章） | ✅ 完成 |
-| 测试（9 文件 / 101 条） | ✅ 全部通过 |
-| 模考大厅：200 套固定种子智能组卷（组卷校验 + 懒加载 JSON + 筛选/跳号/已考徽章） | ✅ 完成 |
+| 测试（9 文件 / 102 条） | ✅ 全部通过 |
+| 模考大厅：200 套固定种子智能组卷（跨套频次均衡 + 组卷校验 + 懒加载 JSON + 筛选/跳号/已考徽章） | ✅ 完成 |
 | P1 UI：结算页变式推荐 + 30 天正确率趋势图 | ✅ 完成 |
 | 草稿纸模块（书写 / 橡皮 / 撤销重做 / 持久化，独立可移植） | ✅ 完成 |
 | 类型检查 `astro check` | ✅ 0 errors |
@@ -31,7 +31,7 @@
 | 内部链接爬取（125 URL） | ✅ 无 404 |
 | 浏览器交互与三档响应式验证 | ✅ 通过 |
 | 文档（DESIGN / PROGRESS / README / HANDOFF） | ✅ 完成 |
-| 本地 Git 提交（不推送） | ✅ 完成 |
+| 本地 Git 提交并推送远程 `origin/main` | ✅ 完成 |
 
 ## 3. 交付清单
 
@@ -40,7 +40,7 @@
 - **8 大模块**：声与光 / 热与能 / 质量与密度 / 运动与力 / 压强与浮力 / 功与机械 / 电学 / 电与磁。
 - **56 个知识点标签**（`src/data/modules.ts` 的 `topics` + `src/data/topics.ts`）：每道题（含模考题）登记唯一主知识点；测试强制「每题有标签、标签属于所在模块、每个知识点 ≥2 道题」，缺题即测试失败。
 - **18 节微课**（`src/content/lessons/*.mdx`）：每节含目标、要点、易错点、自检清单、正文例题、满分表达与当堂练习（`exerciseIds` 全部指向真实题 ID）。含新增的「密度测量实验」与「电磁铁与安培定则」。
-- **133 道训练题**（`src/data/questions/`）：ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2}`，覆盖三种难度（基础 48 / 中档 59 / 综合 26），题型含选择、填空、实验与计算。各模块题量 19/18/14/18/18/14/18/14。其中 2026-12-20 新增 24 道 `type: 'solve'` 大题（每模块 2 道实验探究 + 1 道计算，带 `scoringPoints` 与 `solveKind` 归类），全站 solve 池 16 → 40，为 200 套组卷提供实验/计算多样性。
+- **1653 道训练题**（`src/data/questions/`）：ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2,3}`，三种难度（基础 455 / 中档 798 / 综合 400），题型含选择 868 / 填空 361 / 实验探究 216 / 计算综合 208。各模块题量 209/208/204/208/208/204/208/204（原 19/18/14/18/18/14/18/14 + 每模块 190 道新题：选择 100 + 填空 40 + 实验探究 25 + 计算综合 25）。新题题内直接带 `topic` 字段（`topics.ts` 合并旧题映射与题内 `topic`，`Question.topic?: string`），填空题带 5~8 个 `acceptableAnswers` 变体，实验与计算题带 `solveKind` 与 `scoringPoints`。2026-12-20 曾新增 24 道 `type: 'solve'` 大题（每模块 2 实验 + 1 计算）；2026-12-26 扩充 1520 道后全站题池（含两套仿真卷 46 题）共 1699 道，其中组卷池：选择 888 / 填空 371 / 实验 226 / 计算 214。
 - **16 道诊断题**（`src/data/diagnostic.ts`）：八大模块各 2 道，全为选择/填空，自动判分。
 - **25 道仿真卷题**（`src/data/questions/paper.ts`，`pk-01..pk-25`）：与 `src/data/papers.ts` 的 4 个大题（choice / fill / experiment / calculation）一一对应；模块分值 11/9/12/8/20/12/22/6，无模块缺席。
 - **21 道仿真卷二题**（`src/data/questions/paper2.ts`，`pk2-01..pk2-21`）：实验计算强化卷——选择 8×2=16、填空 4×3=12、实验探究 6×7=42、计算综合 3×10=30，实验+计算共 72 分；八大模块全覆盖，与卷一无重题，每道大题均带评分点。
@@ -55,7 +55,7 @@
 - `src/lib/`：`quiz.ts`（物理单位与上下标归一化）、`mock.ts`（判分与 80/100/120 折算）、`diagnostic.ts`、`review.ts`（1/3/7/21/45 天间隔）、`progress.ts`、`storage.ts`（`zkwl:` 键）、`types.ts`、`paths.ts`。
 - `src/components/`：`PracticeApp` / `MockApp` / `DiagnosticApp` / `ProgressApp` / `QuestionRunner` / `HomeToday` 等 React 岛。
 - `src/modules/draft-paper/`：**草稿纸独立模块**（`core.ts` 纯逻辑 + `ReactDraftPaper.tsx` 面板 + `draft-paper.css` 自带样式 + `README.md` 移植说明），零依赖、类名前缀 `draft-`，已集成到练习 / 模考 / 诊断三处做题场景。
-- `src/lib/paperGen.ts`：**200 套智能组卷生成器**（mulberry32 固定种子、三种卷型轮换、约束组卷与 `validateGeneratedPaper` 自检、`listPaperSets` 元数据），同 setNo 永远同卷；`src/components/MocksHall.tsx`：模考大厅岛组件（卷型筛选 / 随机 / 跳号 / 已考徽章 / `?set=NNN` 进考场并懒加载试卷 JSON，复用 `MockApp`）。
+- `src/lib/paperGen.ts`：**200 套智能组卷生成器**（mulberry32 固定种子、三种卷型轮换、约束组卷与 `validateGeneratedPaper` 自检、`listPaperSets` 元数据），同 setNo 永远同卷；**跨套频次均衡**：`ensureSequence(upTo)` 按 1..N 顺序生成并缓存（`sequenceState`），每题选择用 `pickLeastUsed` 优先挑历史使用次数最少的题，导出 `questionUsage()` 统计 200 套题次分布（4600 题次摊到 1699 道题：选择 2~3 次、填空 2~4 次、实验 4~5 次、计算 2~4 次，无冷门题，每类池频次极差 ≤ 2）；`src/components/MocksHall.tsx`：模考大厅岛组件（卷型筛选 / 随机 / 跳号 / 已考徽章 / `?set=NNN` 进考场并懒加载试卷 JSON，复用 `MockApp`）。
 
 ## 4. 验证记录
 
@@ -68,16 +68,16 @@ npm run check   →  0 errors（仅 content.config.ts 中 Astro 内置 zod 的 d
 ### 4.2 单元测试
 
 ```
-npm test        →  Test Files 9 passed (9)，Tests 101 passed (101)
+npm test        →  Test Files 9 passed (9)，Tests 102 passed (102)
 ```
 
-覆盖：内容完整性（题 ID、18 微课、133 题、56 知识点标签全覆盖、两套试卷结构与分值均衡、卷二无重题且大题带评分点、公式数量）、模考判分与分制折算、诊断评分与 7 天计划、复习调度、进度统计（含每日正确率累加与 30 天趋势序列）、答案归一化、日期工具、草稿纸核心逻辑（绘制 / 擦除 / 撤销 / 重做 / 清空 / 命中判定 / 序列化容错 / 栈裁剪与笔画上限）、组卷生成器（setNo 范围、同 seed 确定性、200 套结构合规且两两不同、模板轮换、同卷不重复、元数据一致）。
+覆盖：内容完整性（题 ID、18 微课、1653 题 / 题池 1699、56 知识点标签全覆盖、两套试卷结构与分值均衡、卷二无重题且大题带评分点、公式数量）、模考判分与分制折算、诊断评分与 7 天计划、复习调度、进度统计（含每日正确率累加与 30 天趋势序列）、答案归一化、日期工具、草稿纸核心逻辑（绘制 / 擦除 / 撤销 / 重做 / 清空 / 命中判定 / 序列化容错 / 栈裁剪与笔画上限）、组卷生成器（setNo 范围、同 seed 确定性、200 套结构合规且两两不同、模板轮换、同卷不重复、元数据一致、**200 套频次均衡：题次合计 2000/1000/1000/600，单题 ≥1 次且池内频次极差 ≤2**）。
 
 ### 4.3 生产构建
 
 ```
 BASE_PATH=/zhongkao-physics-baodian/ npm run build
-→ 34 个静态页面 + 200 份试卷 JSON（/mocks/gen-001..200.json，约 38 MB，按套懒加载）；Pagefind 索引 31 页 / 8692 词（zh-cn）
+→ 34 个静态页面 + 200 份试卷 JSON（/mocks/gen-001..200.json，约 42.3 MB，按套懒加载）；Pagefind 索引 31 页 / 8703 词（zh-cn）
 ```
 
 ### 4.4 链接验证
@@ -101,9 +101,10 @@ BASE_PATH=/zhongkao-physics-baodian/ npm run build
 
 ### 4.7 未执行的验证
 
-- 未做真实 GitHub Pages 部署（按要求只做本地提交，不推送）。
+- 未做真实 GitHub Pages 线上复核：已完成本地提交并推送到 `origin/main`，线上部署由仓库 Actions 执行，待启用 Pages 后复核。
 - 未做多浏览器（Firefox / Safari）与真实设备测试。
 - 未做自动化端到端测试（Playwright 未引入）。
+- 2026-12-26 扩题库轮次 UI 未改动，未重跑浏览器全流程；已用构建 + 爬虫（125 URL）+ 组卷 JSON 抽查（gen-001/100/200 均 200 且题量 25/25/21）+ 单元测试覆盖回归。
 
 ## 5. 已知限制与注意事项
 
@@ -118,7 +119,7 @@ BASE_PATH=/zhongkao-physics-baodian/ npm run build
 
 ### P0（发布前必做）
 
-- 推送到 GitHub 并在 Settings → Pages 启用 GitHub Actions 部署。
+- ✅ 已推送到 GitHub（`origin/main`，2026-12-26）；在 Settings → Pages 启用 GitHub Actions 后做线上复核。
 - 部署后用真实 `SITE_URL` 复查 canonical / OG 与搜索。
 
 ### P1（内容扩展）
@@ -140,9 +141,13 @@ BASE_PATH=/zhongkao-physics-baodian/ npm run build
 | localStorage 键前缀 `zkwl:` | 与姊妹站 `zkbaodian:` 区分，避免同域冲突 |
 | 模考 4 大题（含实验探究） | 对应物理中考真实题型结构 |
 | `papers.ts` 页面保留并改造 | 作为"模考与真题"入口，避免死链 |
+| 组卷采用跨套频次均衡（`pickLeastUsed` + `questionUsage`） | 200 套 4600 题次摊平到 1699 道题，单题最多 5 次，彻底解决"200 套重题率太高" |
+| 新题题内嵌 `topic` 字段、旧题保留映射合并 | 新增 1520 题无需逐条改 `topics.ts` 大映射，合法值仍由 `modules.ts` 约束 |
+| 填空题用 `acceptableAnswers` 多写法、不强制 `scoringPoints` | 填空题自动判分依赖归一化多写法；评分点只属于实验/计算大题 |
 
 ## 8. 变更记录
 
+- **2026-12-26（题库扩充至 1653 道 + 组卷频次均衡）**：**训练题 133 → 1653（+1520），全站题池 179 → 1699，200 套组卷重题率大幅下降**——① 基础设施：`Question` 新增可选 `topic?: string`，`topics.ts` 合并旧题映射 `LEGACY_TOPIC_BY_QUESTION` 与题内 `topic` 生成 `TOPIC_BY_QUESTION`；ID 正则放宽 `\d{2,3}`；填空题 `acceptableAnswers` 5~8 变体；② 题库：每模块新增 190 道（选择 100 + 填空 40 + 实验探究 25 + 计算综合 25），8 模块共 +800 选择 / +320 填空 / +200 实验 / +200 计算，各模块终态题量 sl 209 / ht 208 / dn 204 / mv 208 / pr 208 / wk 204 / el 208 / mg 204，难度基础 455 / 中档 798 / 综合 400，全部新题带合法 `topic`；顺带修正历史重复题干 `pr-01/pr-12`（改写 `pr-12` 为冰面爬行情境题）与 `sl-88` 题干；③ 组卷：`paperGen.ts` 新增 `pickLeastUsed`、`ensureSequence` 顺序缓存与 `questionUsage()`，200 套 4600 题次摊平（选择 888 题池 2~3 次、填空 371 题池 2~4 次、实验 226 题池 4~5 次、计算 214 题池 2~4 次，全部 1699 题至少入卷 2 次，池内频次极差 ≤2）；④ 测试：`content.test.ts` 断言更新为 1653/1699，`paperGen.test.ts` 新增频次均衡断言，共 9 文件 102 条全绿；`astro check` 0 errors（23 hints）；构建 34 页 + 200 JSON（约 42.3 MB）、Pagefind 31 页 8703 词、爬虫 125 URL 无 404；⑤ 页面文案（`papers.astro`、`MocksHall.tsx`、`mocks/index.astro`）题量从 179/40 更新为 1699/440；⑥ 文档四份同步并推送 `origin/main`。
 - **2026-12-20（模考扩充 200 套）**：**限时模考 2 套 → 202 套（手写 2 + 智能组卷 200）**——① 扩题库：8 个模块各新增 2 道实验探究 + 1 道计算大题共 24 道 `type: 'solve'`（带 `scoringPoints`、`solveKind: 'experiment' | 'calculation'` 归类，`types.ts` 新增字段并给旧 16 道大题补标），训练题 109 → 133、全站 179 题、solve 池 16 → 40，`topics.ts` 补 24 条标签、`content.test.ts` 数量断言同步；② 组卷生成器 `src/lib/paperGen.ts`：mulberry32 固定种子确定性生成，三种卷型轮换（经典全真 12/6/4/3、实验计算强化 8/4/6/3、均衡 10/5/5/3，均 100 分 90 分钟），约束含同卷不重复、八大模块全覆盖、题型与分值合规、experiment/calculation 区只放对应 `solveKind`，`validateGeneratedPaper` 生成期自检；③ 模考大厅 `/mocks/`（`mocks/index.astro` + `MocksHall.tsx`）：200 张卡片、卷型筛选、随机来一套、跳到套号、已考分数徽章（读 `progress.mockAttempts`），`?set=NNN` 带套号进考场可刷新可分享；④ 构建期端点 `src/pages/mocks/[setNo].json.ts` 输出 200 份 `/mocks/gen-XXX.json`（渲染好的试卷 + KaTeX 题面，按套懒加载），考场复用 `MockApp`（计时/答题卡/自评/草稿纸/报告，按 `paperId=gen-XXX` 区分会话）；导航「限时模考」与首页、papers 页入口改指大厅；测试 93 → 101 条（`paperGen.test.ts` 8 条）；构建 33 → 34 页 + 200 JSON、Pagefind 31 页 8692 词、爬虫 125 URL 无 404；浏览器全流程实测通过（筛选/开考/计时/作答保存/KaTeX/交卷自评/报告 74 分/徽章/直达）。
 - **2026-12-18（草稿纸模块）**：**做题草稿纸（独立可移植模块）**——新建 `src/modules/draft-paper/`：`core.ts` 纯逻辑（笔画模型、撤销 / 重做栈各 120 步、橡皮按笔画命中、一次手势一步撤销、清空可撤销、序列化 `v:1` 容错、笔画与采样点上限）、`ReactDraftPaper.tsx` 悬浮面板（画笔 3 色 × 3 粗细、橡皮、撤销 / 重做 / 清空 / 导出 PNG、Pointer Events 支持触控与手写笔、`Ctrl+Z` / `Ctrl+Y` / `P` / `E` / `Esc` 快捷键、固定 1200×800 逻辑画布抗缩放）、`draft-paper.css` 自带 `--dp-*` 变量与方格纸底纹、`README.md` 移植说明（4 文件拷贝即用）；集成到练习 `QuestionRunner` 顶栏、模考 `MockApp` toolbar（键按 `paperId` 隔离）、诊断 `DiagnosticApp` quiz 三处，面板 `z-index: 150`（低于交卷确认 200、高于移动底栏 90）；持久化键 `zkwl:draft:*`（不入备份导出）；测试 77 → 93 条（`core.test.ts` 16 条）。
 - **2026-12-16（P1 收尾）**：**第二套仿真卷（实验计算强化）**——新建 `src/data/questions/paper2.ts`（21 题 `pk2-01..21`：选择 8×2、填空 4×3、实验探究 6×7、计算综合 3×10，实验+计算共 72 分，八大模块全覆盖、与卷一无重题、大题均带评分点）；`papers.ts` 新增 `MOCK_PAPER_2` 与 `PAPERS` 双卷注册；新增 `/mock2/` 考场页（复用 `MockApp`，会话按 `paperId` 区分）；`papers.astro` 改为双卷卡片列表（PAPER 01/02 封面、分区表、双 CTA）；`topics.ts` 补 21 条知识点标签（134 → 155 题）；测试 71 → 77 条（卷二结构、分值、无重题、评分点、判分满分场景）。

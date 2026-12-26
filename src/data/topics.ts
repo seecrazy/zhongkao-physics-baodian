@@ -1,6 +1,7 @@
 import type { ModuleId } from './modules';
 import { MODULES } from './modules';
 import type { Question } from './types';
+import { ALL_QUESTIONS } from './questions';
 
 /**
  * 知识点标签体系：
@@ -43,8 +44,8 @@ export function topicsOfModule(moduleId: ModuleId): string[] {
   return module ? module.topics : [];
 }
 
-/** 每道题的主知识点。 */
-export const TOPIC_BY_QUESTION: Record<string, string> = {
+/** 手写登记表（历史题目）。新题不进这张表——直接在题对象上写 `topic` 字段。 */
+const LEGACY_TOPIC_BY_QUESTION: Record<string, string> = {
   // 声与光
   'sl-01': '声音的产生与传播',
   'sl-02': '声音的产生与传播',
@@ -235,6 +236,21 @@ export const TOPIC_BY_QUESTION: Record<string, string> = {
   'mg-12': '电磁铁',
   'mg-13': '电磁感应',
   'mg-14': '磁场对电流的作用',
+};
+
+/**
+ * 每道题的主知识点：
+ * - 手写登记（LEGACY）+ 题对象上的显式 `topic` 字段（大规模扩题时新题直接带 topic）；
+ * - 测试保证两者合并后与 ALL_QUESTIONS 的 id 集合完全一致、且知识点属于该题模块。
+ */
+export const TOPIC_BY_QUESTION: Record<string, string> = {
+  ...LEGACY_TOPIC_BY_QUESTION,
+  ...Object.fromEntries(
+    ALL_QUESTIONS.filter((question) => question.topic).map((question) => [
+      question.id,
+      question.topic as string,
+    ]),
+  ),
 };
 
 export function topicOfQuestion(questionId: string): string | undefined {

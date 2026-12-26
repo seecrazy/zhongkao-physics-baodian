@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：9 文件 / 101 条测试
+npm test           # Vitest：9 文件 / 102 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -84,8 +84,8 @@ checks: ["30 秒自检问题"]
 
 ### 4.2 新增题目
 
-- 训练题：`src/data/questions/<module>.ts`，ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2}`，需填 `lessonId` / `difficulty` / `tier` / `type` / `stem` / `answer` / `explanation` / `hint`，实验与计算题另需 `scoringPoints`。
-- **知识点登记（必做）**：每道新题（含 `pk-xx` 模考题）都要在 `src/data/topics.ts` 的 `TOPIC_BY_QUESTION` 中登记主知识点，且知识点必须属于该题模块（定义在 `src/data/modules.ts` 的 `topics`）。测试会强制：每题有标签、每个知识点 ≥2 道题——漏登记或知识点缺题直接测试失败。新增知识点时同步更新 `modules.ts` 的 `topics` 数组与 `TOPICS` 数量断言（当前 56 个）。
+- 训练题：`src/data/questions/<module>.ts`，ID 格式 `(sl|ht|dn|mv|pr|wk|el|mg)-\d{2,3}`（当前各模块尾号 209/208/204/208/208/204/208/204），需填 `lessonId` / `difficulty` / `tier` / `type` / `stem` / `answer` / `solution` / `hint`，建议新题直接写 `topic`（合法值见 `src/data/modules.ts` 对应模块 `topics`）；填空题另填 `acceptableAnswers`（5~8 个可接受写法，自动判分用，不强制 `scoringPoints`）；实验与计算题填 `solveKind: 'experiment' | 'calculation'` 与 `scoringPoints`。
+- **知识点登记**：早期题目在 `src/data/topics.ts` 的 `LEGACY_TOPIC_BY_QUESTION` 登记；2026-12-26 起扩充的新题在题对象内直接写 `topic`，`topics.ts` 将两者合并生成 `TOPIC_BY_QUESTION`。测试强制：每题有标签、标签属于所在模块、每个知识点 ≥2 道题。新增知识点时同步更新 `modules.ts` 的 `topics` 数组与 `TOPICS` 数量断言（当前 56 个）。
 - 仿真卷题：卷一 `src/data/questions/paper.ts`（`pk-xx`）、卷二 `src/data/questions/paper2.ts`（`pk2-xx`），并在 `src/data/papers.ts` 的 `sections` 中登记 `questionIds` 与 `pointsByQuestion`。
 - 新题必须同步更新 `src/data/__tests__/content.test.ts` 中的数量断言。
 
@@ -124,15 +124,16 @@ checks: ["30 秒自检问题"]
 
 | 文件 | 职责 |
 | --- | --- |
-| `src/lib/paperGen.ts` | 组卷生成器：mulberry32 固定种子、三种卷型轮换（`PAPER_TEMPLATES`）、约束组卷、`validateGeneratedPaper` 自检、`listPaperSets` 大厅元数据、`GENERATED_SET_COUNT = 200` |
+| `src/lib/paperGen.ts` | 组卷生成器：mulberry32 固定种子、三种卷型轮换（`PAPER_TEMPLATES`）、约束组卷、`validateGeneratedPaper` 自检、`listPaperSets` 大厅元数据、跨套频次均衡（`ensureSequence` / `pickLeastUsed` / `questionUsage`）、`GENERATED_SET_COUNT = 200` |
 | `src/pages/mocks/index.astro` | 大厅页（构建期调用 `listPaperSets()` 生成 200 张卡片数据） |
 | `src/pages/mocks/[setNo].json.ts` | 构建期 JSON 端点，输出 `/mocks/gen-001.json … gen-200.json`（试卷 + KaTeX 题面） |
 | `src/components/MocksHall.tsx` | 大厅岛组件：卷型筛选 / 随机 / 跳号 / 已考徽章 / `?set=NNN` 进考场（懒加载 JSON 后复用 `MockApp`） |
 
 - **组卷规则**：同 `setNo` 永远同一张卷（可分享、可重考）；卷型按 `(setNo - 1) % 3` 轮换；约束=同卷不重复、八大模块全覆盖、分值合计 100、experiment / calculation 区只放对应 `solveKind` 的题。改题库后无需改组卷代码，生成器会自动适配（约束无解时生成期自检会失败并报错）。
-- **题库依赖**：组卷从全部 179 道题抽取（选择 88 / 填空 51 / solve 40）。新增大题时给 `type: 'solve'` 加 `solveKind: 'experiment' | 'calculation'` 并在 `topics.ts` 登记知识点即可入池。
+- **频次均衡**：`ensureSequence` 按 1..200 顺序生成并缓存（`sequenceState.papers` / `.used`），每选一题用 `pickLeastUsed` 优先挑历史使用次数最少的题（并列用种子随机）。结果：200 套共 4600 题次，1699 道题全部至少入卷 2 次，选择 2~3 / 填空 2~4 / 实验 4~5 / 计算 2~4 次，每类池频次极差 ≤ 2。`questionUsage()` 返回题 ID → 200 套中被用次数。
+- **题库依赖**：组卷从全站 1699 道题抽取（训练题 1653 + 手写仿真卷 46；组卷池：选择 888 / 填空 371 / 实验 226 / 计算 214）。新增大题时给 `type: 'solve'` 加 `solveKind: 'experiment' | 'calculation'`、题内写 `topic` 即可入池。
 - **考场会话**：`paperId = gen-XXX`，与卷一 `paper-1`、卷二共用 `zkwl:mock-session:v1`（同一时刻只保存一场）；成绩进 `progress.mockAttempts`，大厅据此显示「已考 N 分」。
-- 改动后必跑 `npm test`（`paperGen.test.ts` 覆盖确定性、200 套合规且两两不同、模板轮换）。
+- 改动后必跑 `npm test`（`paperGen.test.ts` 覆盖确定性、200 套合规且两两不同、模板轮换、频次均衡断言）。
 
 ## 5. 数据状态
 
@@ -169,7 +170,7 @@ npm test
 
 | 文件 | 覆盖 |
 | --- | --- |
-| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、133 题、56 知识点全覆盖、16 诊断题、两套卷结构与分值均衡（卷二无重题、大题带评分点）、26 条公式 |
+| `src/data/__tests__/content.test.ts` | 8 模块、18 微课、1653 题 / 题池 1699、56 知识点全覆盖、16 诊断题、两套卷结构与分值均衡（卷二无重题、大题带评分点）、26 条公式 |
 | `src/lib/__tests__/mock.test.ts` | 卷面校验、两套卷判分与满分场景、自评限制、80/100/120 折算 |
 | `src/lib/__tests__/diagnostic.test.ts` | 诊断评分、分层、7 天计划、最弱模块 |
 | `src/lib/__tests__/review.test.ts` | 复习阶段推进与到期计算 |
@@ -177,7 +178,7 @@ npm test
 | `src/lib/__tests__/quiz.test.ts` | 物理答案归一化（单位、上下标、LaTeX） |
 | `src/lib/__tests__/date.test.ts` | 日期工具 |
 | `src/modules/draft-paper/__tests__/core.test.ts` | 草稿纸：绘制、撤销 / 重做、擦除命中与恢复、清空、序列化往返与容错、栈裁剪与笔画上限 |
-| `src/lib/__tests__/paperGen.test.ts` | 组卷生成器：setNo 范围、同 seed 确定性、200 套结构合规（100 分 / 模块覆盖 / 题型分值）、200 套两两不同、模板轮换与元数据、同卷不重复 |
+| `src/lib/__tests__/paperGen.test.ts` | 组卷生成器：setNo 范围、同 seed 确定性、200 套结构合规（100 分 / 模块覆盖 / 题型分值）、200 套两两不同、模板轮换与元数据、同卷不重复、200 套频次均衡（题次合计、无冷门题、池内频次极差 ≤2） |
 
 ### 改动后必跑
 
@@ -222,7 +223,7 @@ Pagefind 索引只在 `npm run build` 后生成。开发服务器下属正常现
 
 ## 8. 发布前检查清单
 
-- [ ] `npm run validate` 全绿（check 0 errors / 101 测试通过 / 构建成功）
+- [ ] `npm run validate` 全绿（check 0 errors / 102 测试通过 / 构建成功）
 - [ ] `node scripts/crawl.mjs` 无 404
 - [ ] 浏览器走一遍：诊断 → 训练 → 模考 → 错题 → 报告
 - [ ] 390 / 768 / 1280 三档宽度无溢出
@@ -232,6 +233,6 @@ Pagefind 索引只在 `npm run build` 后生成。开发服务器下属正常现
 
 ## 9. 当前仓库状态
 
-- 首次提交：全部源码、内容、测试、文档与部署工作流已纳入本地 Git（未推送到远端）。
+- 仓库已推送到 `origin`（`https://github.com/seecrazy/zhongkao-physics-baodian.git`，默认分支 `main`）；2026-12-26 题库扩充（1653 道训练题 / 1699 题池 + 组卷频次均衡）提交并推送。
 - 忽略规则：`node_modules/`、`dist/`、`.astro/`、日志与系统文件（见 `.gitignore`）。
-- 下一步（见 PROGRESS.md「后续计划」）：推送到 GitHub、启用 Pages、按地区补充仿真卷与微课。
+- 下一步（见 PROGRESS.md「后续计划」）：确认 GitHub Pages 启用 GitHub Actions 并线上复核；按地区补充仿真卷与微课。

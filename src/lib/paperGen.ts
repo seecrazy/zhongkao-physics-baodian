@@ -4,7 +4,7 @@ import { MODULES } from '../data/modules';
 import { ALL_QUESTIONS } from '../data/questions';
 
 /**
- * 限时模考组卷生成器：从全题库（179 题）按固定种子确定性生成 200 套仿真卷。
+ * 限时模考组卷生成器：从全题库（1699 题）按固定种子确定性生成 200 套仿真卷。
  *
  * - 同一 setNo 永远得到同一张卷（可分享、可复现、可测试）；
  * - 结构从三种模板轮换（分值均为 100 分 / 90 分钟）；
@@ -132,12 +132,31 @@ function pickModulesForSlots(
   return chosen;
 }
 
+/**
+ * 在候选中选择「历史使用次数最少」的题（并列时用种子随机挑）。
+ * 配合按套号顺序生成的全局计数，把题库使用摊平——重复越少、两两重题期望越低。
+ */
+function pickLeastUsed(
+  candidates: Question[],
+  rand: () => number,
+  countOf: (questionId: string) => number,
+): Question {
+  let min = Infinity;
+  for (const question of candidates) {
+    const count = countOf(question.id);
+    if (count < min) min = count;
+  }
+  const least = candidates.filter((question) => countOf(question.id) === min);
+  return pickOne(least, rand);
+}
+
 function fillRandomSlots(
   kind: PoolKind,
   slots: number,
   usedIds: Set<string>,
   pools: Pools,
   rand: () => number,
+  countOf: (questionId: string) => number,
 ): Question[] {
   const picked: Question[] = [];
   for (let index = 0; index < slots; index += 1) {
@@ -148,7 +167,7 @@ function fillRandomSlots(
       }
     }
     if (candidates.length === 0) break;
-    const question = pickOne(candidates, rand);
+    const question = pickLeastUsed(candidates, rand, countOf);
     picked.push(question);
     usedIds.add(question.id);
   }
@@ -162,18 +181,19 @@ function assignSectionQuestions(
   rand: () => number,
   usedIds: Set<string>,
   covered: Set<ModuleId>,
+  countOf: (questionId: string) => number,
 ): Question[] {
   const chosenModules = pickModulesForSlots(kind, slots, covered, pools, rand);
   const picked: Question[] = [];
   for (const moduleId of chosenModules) {
     const candidates = pools[kind].get(moduleId)!.filter((question) => !usedIds.has(question.id));
     if (candidates.length === 0) continue;
-    const question = pickOne(candidates, rand);
+    const question = pickLeastUsed(candidates, rand, countOf);
     picked.push(question);
     usedIds.add(question.id);
   }
   if (picked.length < slots) {
-    picked.push(...fillRandomSlots(kind, slots - picked.length, usedIds, pools, rand));
+    picked.push(...fillRandomSlots(kind, slots - picked.length, usedIds, pools, rand, countOf));
   }
   return picked;
 }
@@ -218,12 +238,21 @@ function buildSections(
   return sections;
 }
 
-function attempt(setNo: number, round: number): Paper | null {
+/**
+ * 尝试生成第 setNo 套：`baseline` 是前序套号已用题次（跨卷频次），返回的 delta 是本套增量。
+ * 校验失败返回 null，delta 一并丢弃（不污染全局计数）。
+ */
+function attempt(
+  setNo: number,
+  round: number,
+  baseline: Map<string, number>,
+): { paper: Paper; delta: Map<string, number> } | null {
   const template = templateFor(setNo);
   const pools = getPools();
   const rand = mulberry32(setNo * 1921 + round * 7919 + 13);
   const usedIds = new Set<string>();
   const covered = new Set<ModuleId>();
+  const countOf = (questionId: string) => baseline.get(questionId) ?? 0;
 
   const byKind: Record<PoolKind, Question[]> = {
     choice: [],
@@ -231,10 +260,10 @@ function attempt(setNo: number, round: number): Paper | null {
     experiment: [],
     calculation: [],
   };
-  byKind.calculation = assignSectionQuestions('calculation', template.calculation, pools, rand, usedIds, covered);
-  byKind.experiment = assignSectionQuestions('experiment', template.experiment, pools, rand, usedIds, covered);
-  byKind.choice = assignSectionQuestions('choice', template.choice, pools, rand, usedIds, covered);
-  byKind.fill = assignSectionQuestions('fill', template.fill, pools, rand, usedIds, covered);
+  byKind.calculation = assignSectionQuestions('calculation', template.calculation, pools, rand, usedIds, covered, countOf);
+  byKind.experiment = assignSectionQuestions('experiment', template.experiment, pools, rand, usedIds, covered, countOf);
+  byKind.choice = assignSectionQuestions('choice', template.choice, pools, rand, usedIds, covered, countOf);
+  byKind.fill = assignSectionQuestions('fill', template.fill, pools, rand, usedIds, covered, countOf);
 
   if (
     byKind.choice.length !== template.choice ||
@@ -243,6 +272,13 @@ function attempt(setNo: number, round: number): Paper | null {
     byKind.calculation.length !== template.calculation
   ) {
     return null;
+  }
+
+  const delta = new Map<string, number>();
+  for (const questions of Object.values(byKind)) {
+    for (const question of questions) {
+      delta.set(question.id, (delta.get(question.id) ?? 0) + 1);
+    }
   }
 
   const sections = buildSections(template, byKind);
@@ -262,7 +298,7 @@ function attempt(setNo: number, round: number): Paper | null {
   };
 
   const errors = validateGeneratedPaper(paper);
-  return errors.length === 0 ? paper : null;
+  return errors.length === 0 ? { paper, delta } : null;
 }
 
 /**
@@ -334,16 +370,52 @@ export function validateGeneratedPaper(paper: Paper): string[] {
   return errors;
 }
 
-/** 生成第 setNo 套（1..GENERATED_SET_COUNT）；异常种子下最多重试 20 轮。 */
+interface SequenceState {
+  /** 已生成的套（按 1..N 连续填充）。 */
+  papers: Map<number, Paper>;
+  /** 跨卷题次计数：某题已被多少套用过（频次均衡的依据）。 */
+  used: Map<string, number>;
+}
+
+let sequenceState: SequenceState | null = null;
+
+/**
+ * 按 1..upTo 顺序生成并缓存全部套。
+ * 频次均衡依赖「先来后到」，所以第 N 套的结果由前 N-1 套决定——
+ * 生成顺序固定（1→N），同一 setNo 永远得到同一张卷，确定性不受影响。
+ */
+function ensureSequence(upTo: number): Map<number, Paper> {
+  if (!sequenceState) sequenceState = { papers: new Map(), used: new Map() };
+  const state = sequenceState;
+  for (let setNo = state.papers.size + 1; setNo <= upTo; setNo += 1) {
+    let result: { paper: Paper; delta: Map<string, number> } | null = null;
+    for (let round = 0; round < 20 && !result; round += 1) {
+      result = attempt(setNo, round, state.used);
+    }
+    if (!result) throw new Error(`生成第 ${setNo} 套失败：题库约束无解`);
+    for (const [questionId, count] of result.delta) {
+      state.used.set(questionId, (state.used.get(questionId) ?? 0) + count);
+    }
+    state.papers.set(setNo, result.paper);
+  }
+  return state.papers;
+}
+
+/** 生成第 setNo 套（1..GENERATED_SET_COUNT）；约束无解时最多重试 20 轮。 */
 export function generatePaperSet(setNo: number): Paper {
   if (!Number.isInteger(setNo) || setNo < 1 || setNo > GENERATED_SET_COUNT) {
     throw new Error(`setNo 超出范围: ${setNo}`);
   }
-  for (let round = 0; round < 20; round += 1) {
-    const paper = attempt(setNo, round);
-    if (paper) return paper;
-  }
-  throw new Error(`生成第 ${setNo} 套失败：题库约束无解`);
+  return ensureSequence(setNo).get(setNo)!;
+}
+
+/**
+ * 全部 200 套生成后，每道题被多少套用过（仅统计生成卷引用的题）。
+ * 测试用它断言「频次上限」——任何一题都不会被过度重复。
+ */
+export function questionUsage(): Map<string, number> {
+  ensureSequence(GENERATED_SET_COUNT);
+  return new Map(sequenceState!.used);
 }
 
 export interface PaperSetMeta {
