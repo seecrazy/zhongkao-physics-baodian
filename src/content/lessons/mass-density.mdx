@@ -23,6 +23,8 @@ checks:
   - "结论回答的是密度还是质量？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 密度是特性，不是比例
 
 $$
@@ -30,6 +32,8 @@ $$
 $$
 
 铁块切成两半，质量与体积都减半，密度不变；氧气瓶用掉一半，质量减半但体积不变（气体充满容器），密度减半——气体必须特别小心。
+
+<Diagram name="density-cut-half" caption="固体切半：<strong>m、V 同比例减半，密度不变</strong>；氧气瓶用掉一半：<strong>质量减半但体积不变，密度减半</strong>。" />
 
 > **满分提醒：** 单位换算写成一行：$2.7\,\mathrm{g/cm^3}=2.7\times10^{3}\,\mathrm{kg/m^3}$。
 
@@ -40,6 +44,8 @@ $$
 3. 测出石块质量 $m$；
 4. 量筒中倒入适量水读数 $V_1$，浸没石块读数 $V_2$，则 $V=V_2-V_1$；
 5. 代入 $\rho=\frac{m}{V}$，最后换算单位。
+
+<Diagram name="density-balance" caption="调平看指针：<strong>指针偏右，平衡螺母向左调</strong>；称量时左物右码，物体质量 = 砝码总质量 + 游码示数。" />
 
 例：$m=54\,\mathrm{g}$，$V_1=30\,\mathrm{mL}$，$V_2=50\,\mathrm{mL}$：
 
@@ -62,6 +68,8 @@ m_{实}=\rho V=8.9\,\mathrm{g/cm^3}\times20\,\mathrm{cm^3}=178\,\mathrm{g}
 $$
 
 实际质量 $158\,\mathrm{g}<178\,\mathrm{g}$，所以球是**空心**的。
+
+<Diagram name="density-hollow" caption="判断空心：<strong>先假设实心算出 178 g，比实际 158 g 多 20 g</strong>，所以是空心；还能进一步算出空心部分体积约 2.25 cm³。" />
 
 ## 满分表达
 

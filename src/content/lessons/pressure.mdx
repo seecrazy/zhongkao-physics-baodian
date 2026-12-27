@@ -23,6 +23,8 @@ checks:
   - "深度从液面量了吗？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 固体压强：先找压力与面积
 
 $$
@@ -36,6 +38,8 @@ p=\frac{50\,\mathrm{N}}{0.01\,\mathrm{m^2}}=5000\,\mathrm{Pa}
 $$
 
 “切去一半”类问题：密度均匀的柱体对地面的压强 $p=\rho gh$，只与密度和高度有关，切去一半后压强不变，压力减半。
+
+<Diagram name="pressure-cut-block" caption="切法不同，结论不同：<strong>沿竖直方向切一半</strong>，高度 h 不变，压强不变；<strong>沿水平方向切一半</strong>，高度变为 h/2，压强减半。" />
 
 ## 液体压强：只看密度与深度
 
@@ -55,6 +59,8 @@ $$
 
 容器底部受到的压力 $F=pS$，不一定等于液体重力（上粗下细的容器 $F<G$）。
 
+<Diagram name="pressure-liquid-depth" caption="三种容器装同种液体、深度相同：<strong>底部压强都是 p=ρgh</strong>；但底部压力 F 与液体总重 G 的关系因容器形状不同：口大底小 F&lt;G，直筒 F=G，口小底大 F&gt;G。" />
+
 ## 大气压与流体压强
 
 - 马德堡半球实验证明大气压存在，托里拆利实验测出值约 $1.013\times10^{5}\,\mathrm{Pa}$；
@@ -62,6 +68,8 @@ $$
 - 流体中流速大的位置压强小：火车站台安全线、机翼升力、香蕉球。
 
 > **易错点：** 高压锅利用“气压升高沸点升高”，不是大气压；“吸”东西本质是大气压把液体压进来。
+
+<Diagram name="pressure-fluid-lift" caption="机翼上凸下平：<strong>上方流速大、压强小，下方流速小、压强大</strong>，上下压强差把机翼向上托起，这就是升力。" />
 
 ## 满分表达
 

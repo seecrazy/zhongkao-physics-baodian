@@ -1,0 +1,85 @@
+/* 微课图示：一图胜千言 */
+.lesson-figure {
+  margin: 1.9em 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--paper-soft) 0%, var(--white) 100%);
+  box-shadow: 0 2px 0 rgba(16, 42, 67, 0.03), 0 10px 26px rgba(16, 42, 67, 0.05);
+}
+
+.lesson-figure__canvas {
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: var(--white);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.lesson-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 560px;
+  font-family: var(--font-sans);
+}
+
+.lesson-figure svg text {
+  user-select: none;
+}
+
+.lesson-figure figcaption {
+  display: block;
+  margin-top: 11px;
+  padding: 0 4px 2px;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.lesson-figure figcaption::before {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+  content: "读图";
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+  vertical-align: 1px;
+}
+
+.lesson-figure figcaption strong {
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .lesson-figure {
+    margin: 1.5em -2px;
+    padding: 8px;
+    border-radius: 13px;
+  }
+
+  .lesson-figure svg {
+    min-width: 500px;
+  }
+
+  .lesson-figure figcaption {
+    font-size: 12.5px;
+  }
+}
+
+@media print {
+  .lesson-figure {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .lesson-figure svg {
+    min-width: 0;
+  }
+}

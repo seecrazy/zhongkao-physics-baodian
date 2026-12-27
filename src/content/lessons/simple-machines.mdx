@@ -23,6 +23,8 @@ checks:
   - "有用功对应的是 Gh 还是 fs？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 杠杆：先画力臂
 
 力臂是**支点到力的作用线的垂直距离**。作图三步：找支点 → 画力的作用线（虚线延长）→ 作垂线并标垂直符号。
@@ -38,6 +40,8 @@ F_1=\frac{200\,\mathrm{N}\times0.5\,\mathrm{m}}{2\,\mathrm{m}}=50\,\mathrm{N}
 $$
 
 最小的力对应最大的力臂（支点到作用点的连线作力臂时力最小）。
+
+<Diagram name="machines-lever-arm" caption="五要素一张图：<strong>力臂是支点 O 到力的作用线的垂直距离</strong>（绿色、金色线段），不是支点到力的作用点的那一段；虚线是力的作用线。" />
 
 ## 滑轮组：n 决定一切
 
@@ -66,6 +70,10 @@ $$
 $$
 P=\frac{W_{总}}{t}=\frac{4800\,\mathrm{J}}{20\,\mathrm{s}}=240\,\mathrm{W}
 $$
+
+<Diagram name="machines-pulley-n3" caption="数 n 只数与<strong>动滑轮</strong>相连的绳子段数：图中绿色 3 段 → n = 3，s = 3h，不计绳重与摩擦时 F = (G物 + G动) ÷ 3（例题中 n = 4，方法相同）。" />
+
+<Diagram name="machines-efficiency-bar" caption="能量条看效率：<strong>W总 = W有 + W额 = 4800 J</strong>，其中 W有 = Gh = 4000 J、W额 = 800 J，所以 η = 4000 ÷ 4800 ≈ 83.3%。" />
 
 > **易错点：** 提升越重，同一滑轮组的效率越高（额外功基本不变，有用功增大）。
 

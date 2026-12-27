@@ -18,7 +18,7 @@ npm run dev        # http://localhost:4321/
 
 ```bash
 npm run check      # Astro / TypeScript 检查（0 errors 才算通过）
-npm test           # Vitest：9 文件 / 102 条测试
+npm test           # Vitest：10 文件 / 105 条测试
 npm run build      # 生产构建 + Pagefind 索引
 npm run validate   # check + test + build 一次跑完
 ```
@@ -80,7 +80,8 @@ checks: ["30 秒自检问题"]
 
 2. 正文结构建议：小节标题 → 公式/表格 → 例题 → 「满分提醒」引用块 → 「30 秒检查」。
 3. 公式用 `$...$`（行内）与 `$$...$$`（块级），由 KaTeX 渲染。
-4. 运行 `npm run check && npm test`（内容测试会校验 exerciseIds 存在、模块 ID 合法）。
+4. 图示按 4.9 插入：`import Diagram from '../../components/Diagram.astro';` 后写 `<Diagram name="..." caption="..." />`。
+5. 运行 `npm run check && npm test`（内容测试会校验 exerciseIds 存在、模块 ID 合法；`diagrams.test.ts` 会校验每篇微课至少 2 张已注册图示）。
 
 ### 4.2 新增题目
 
@@ -135,6 +136,29 @@ checks: ["30 秒自检问题"]
 - **考场会话**：`paperId = gen-XXX`，与卷一 `paper-1`、卷二共用 `zkwl:mock-session:v1`（同一时刻只保存一场）；成绩进 `progress.mockAttempts`，大厅据此显示「已考 N 分」。
 - 改动后必跑 `npm test`（`paperGen.test.ts` 覆盖确定性、200 套合规且两两不同、模板轮换、频次均衡断言）。
 
+### 4.9 微课读图图示（46 张内联 SVG）
+
+| 文件 | 职责 |
+| --- | --- |
+| `src/components/Diagram.astro` | MDX 图示包装组件：按 `name` 查注册表，输出 `figure.lesson-figure` + `svg role="img"`（`<title>` / `aria-labelledby`），自动注入 6 种 marker（`arrow/gold/red/blue/green/muted`，id 前缀 `${name}-arrow-`），`set:html` 渲染 `body` 与 `caption`；未注册 `name` 直接抛错 |
+| `src/components/diagrams/types.ts` / `helpers.ts` | `DiagramDef = { title; viewBox; body }`；色板 `C` 与 `wave / triWave / squareWave / hatchHorizontal / hatchVertical` 工具 |
+| `src/components/diagrams/*.ts` | 注册表按模块拆 11 个文件：`sound-light`(8) / `heat`(5) / `density`(6) / `motion`(5) / `pressure`(6，含浮力) / `machines`(5，含功功率) / `electricity`(3) / `electricity-experiment`(2) / `electricity-power`(2) / `electromagnetism`(2) / `electromagnet`(2)；`index.ts` 合并导出 `DIAGRAMS` |
+| `src/styles/diagrams.css` | 图框、图注「读图」胶囊、窄屏图框内横向滚动、打印样式 |
+| `src/components/diagrams/__tests__/diagrams.test.ts` | 约束测试（3 条） |
+
+- **MDX 用法**：
+
+```mdx
+import Diagram from '../../components/Diagram.astro';
+
+<Diagram name="home-circuit" caption="火线先过保险丝、再进开关，<strong>开关接火线、灯泡接零线</strong>；三孔插座<strong>左零右火上接地</strong>。" />
+```
+
+- **新增 / 修改图示步骤**：① 在 `src/components/diagrams/<模块>.ts` 的 `Record<string, DiagramDef>` 中添加条目（`viewBox` 必须是 `0 0 720 xxx`，高度三位数；`title` 写成一句完整结论；`body` 只放 SVG 内部元素，不写 `<svg>` 外壳）；② 箭头引用格式 `url(#${name}-arrow-<suffix>)`，`suffix` 仅限 `arrow / gold / red / blue / green / muted`，组件会按图名生成对应 marker；③ 颜色用 `helpers.ts` 的 `C` 色板；④ 在目标 MDX 中 `import Diagram` 并插入 `<Diagram name="..." caption="...<strong>...</strong>..." />`，caption 是 HTML 片段，不要写 Markdown `**`；⑤ 运行 `npm test`（校验注册表约束、每篇微课 ≥2 张、总数 36~48、无未引用 / 重复引用）。
+- **物理正确性约定**：动态电路滑片右移 → 接入电阻变大；加热挡 S 闭合短路 R₂（R₁=44Ω，1100W，5A），保温挡串联（R总=220Ω，R₂=176Ω，220W，1A）；家庭电路 `S 接火线、灯泡接零线`，三孔插座 `左零右火上接地`；安培定则题电流从左端流入、正面导线向上 → 左端 N 极；电动机图必须有电源、发电机图无电源接电流表；电磁铁实验用串联保证电流相同、转换法看吸引大头针数目，结论必须带「电流相同时」。
+- **排版自检**：新增图后除了单测，建议在浏览器里检查：文字 `getBBox()` 不越出 viewBox、互不重叠；文字不压导线 / 元件；窄屏（≤720px）整页无横向溢出（`document.documentElement.scrollWidth === clientWidth`），只有 `.lesson-figure__canvas` 内部滚动。`.lesson-figure figcaption` 必须保持块级流（不能用 flex，否则文字与 `<strong>` 会被拆成多列）；微课网格项需保持 `min-width: 0`。
+- **当前引用分布**：10 节 3 张（声现象、光的反射、物态变化、质量与密度、密度测量、力与运动、压强、浮力、简单机械、电路识别与欧姆定律）+ 8 节 2 张（透镜、内能与热机、机械运动、功与功率、伏安法、电功率与家庭电路、电与磁、电磁铁），共 46 张。
+
 ## 5. 数据状态
 
 ### 5.1 localStorage 键
@@ -179,6 +203,7 @@ npm test
 | `src/lib/__tests__/date.test.ts` | 日期工具 |
 | `src/modules/draft-paper/__tests__/core.test.ts` | 草稿纸：绘制、撤销 / 重做、擦除命中与恢复、清空、序列化往返与容错、栈裁剪与笔画上限 |
 | `src/lib/__tests__/paperGen.test.ts` | 组卷生成器：setNo 范围、同 seed 确定性、200 套结构合规（100 分 / 模块覆盖 / 题型分值）、200 套两两不同、模板轮换与元数据、同卷不重复、200 套频次均衡（题次合计、无冷门题、池内频次极差 ≤2） |
+| `src/components/diagrams/__tests__/diagrams.test.ts` | 微课图示：名称合法、`title` 非空、viewBox `0 0 720 xxx`、禁止 `svg/script/image/foreignObject` / 外链 / 事件属性、marker 引用带 `${name}-arrow-` 前缀；18 篇 MDX 全部导入 `Diagram` 且每篇 ≥2 张、总数 36~48、无未引用图与重复引用 |
 
 ### 改动后必跑
 
@@ -221,18 +246,26 @@ Pagefind 索引只在 `npm run build` 后生成。开发服务器下属正常现
 
 `src/lib/quiz.ts` 的 `normalizeAnswer()` 负责归一化（单位、上下标、`×`、`Ω`、LaTeX 片段等）。新增答案写法时同步补 `acceptableAnswers` 与测试用例。
 
+### Q9：新增 / 修改图示后页面报错或显示异常？
+
+- 报「未注册的图示：xxx」：检查 `name` 是否拼写一致、对应模块是否已在 `diagrams/index.ts` 注册并导出。
+- 箭头不显示：`body` 中的 `url(#...)` 必须写成 `url(#${name}-arrow-<suffix>)`，`suffix` 只能是 `arrow / gold / red / blue / green / muted` 之一。
+- 图注排版散开成多列：确认 `src/styles/diagrams.css` 中 `figcaption` 仍是块级流；caption 内写 `<strong>`，不要写 `**`。
+- 整页左右晃动 / 出现横向滚动条：检查微课网格项 `.lesson-article` 是否保留 `min-width: 0`、移动端 `.lesson-layout` 是否仍是 `minmax(0, 1fr)`，图示只在 `.lesson-figure__canvas` 内部滚动。
+- 文字重叠 / 出界：用浏览器 `getBBox()` 检查或截图复核，调整坐标后再跑 `npm test`。
+
 ## 8. 发布前检查清单
 
-- [ ] `npm run validate` 全绿（check 0 errors / 102 测试通过 / 构建成功）
+- [ ] `npm run validate` 全绿（check 0 errors / 105 测试通过 / 构建成功）
 - [ ] `node scripts/crawl.mjs` 无 404
 - [ ] 浏览器走一遍：诊断 → 训练 → 模考 → 错题 → 报告
-- [ ] 390 / 768 / 1280 三档宽度无溢出
+- [ ] 390 / 768 / 1280 三档宽度无溢出（含微课图示页整页不横向溢出）
 - [ ] `public/site.webmanifest`、`favicon.svg` 文案与品牌一致
 - [ ] 四份文档已同步更新
 - [ ] `git status` 干净，已提交
 
 ## 9. 当前仓库状态
 
-- 仓库已推送到 `origin`（`https://github.com/seecrazy/zhongkao-physics-baodian.git`，默认分支 `main`）；2026-12-26 题库扩充（1653 道训练题 / 1699 题池 + 组卷频次均衡）提交并推送。
+- 仓库已推送到 `origin`（`https://github.com/seecrazy/zhongkao-physics-baodian.git`，默认分支 `main`）；2026-12-26 题库扩充（1653 道训练题 / 1699 题池 + 组卷频次均衡）提交并推送；2026-12-27 微课读图图示（18 节 46 张内联 SVG）提交并推送。
 - 忽略规则：`node_modules/`、`dist/`、`.astro/`、日志与系统文件（见 `.gitignore`）。
 - 下一步（见 PROGRESS.md「后续计划」）：确认 GitHub Pages 启用 GitHub Actions 并线上复核；按地区补充仿真卷与微课。

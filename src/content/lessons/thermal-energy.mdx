@@ -23,6 +23,8 @@ checks:
   - "效率的分子分母各自代表什么？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 比热容：为什么沿海昼夜温差小
 
 比热容是物质吸热能力的特性，水的比热容最大，所以沿海地区白天升温慢、夜晚降温慢，昼夜温差小。
@@ -44,6 +46,8 @@ $$
 3. 代入并算出数量级。
 
 > **易错点：** 质量相等的水和食用油吸收相同热量，比热容小的食用油升温更高——$\Delta t=\frac{Q}{cm}$，$Q$、$m$ 相同时 $\Delta t$ 与 $c$ 成反比。
+
+<Diagram name="thermal-specific-heat" caption="用同一热源加热相同时间，<strong>水的比热容大、升温慢</strong>，食用油的比热容小、升温快；比热容是物质自身的特性。" />
 
 ## 燃料放热与热值
 
@@ -72,6 +76,8 @@ $$
 $$
 
 效率总小于 100%，损失的能量去了散热、摩擦与废气。
+
+<Diagram name="thermal-engine-efficiency" caption="热机效率的分子是<strong>有用功</strong>，分母是<strong>燃料完全燃烧放出的总热量</strong>；散热、摩擦、废气带走的都算损失，所以效率永远小于 100%。" />
 
 ## 满分表达
 

@@ -23,6 +23,8 @@ checks:
   - "移动方向题用“物近像远”验证了吗？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 两条线划分三个区间
 
 把数轴画出来，以 $f$ 和 $2f$ 为分界：
@@ -33,6 +35,8 @@ checks:
 | $f<u<2f$ | 倒立、放大、实像 | $v>2f$ | 投影仪 |
 | $u=f$ | 不成像 | — | 探照灯 |
 | $u<f$ | 正立、放大、虚像 | 像与物同侧 | 放大镜 |
+
+<Diagram name="lens-regions" caption="以 f、2f 为分界把物距分成三段：<strong>u 大于 2f 用照相机、f 到 2f 之间用投影仪、u 小于 f 用放大镜</strong>。" />
 
 口诀：**一倍焦距分虚实，二倍焦距分大小；物近像远像变大**。
 
@@ -49,6 +53,8 @@ checks:
 $$
 u=25\,\mathrm{cm}>2f=20\,\mathrm{cm}
 $$
+
+<Diagram name="lens-rays" caption="三条特殊光线：平行主光轴的光过焦点、过光心的光方向不变、过焦点的光平行主光轴。上图 <strong>u 大于 2f</strong> 成倒立缩小实像；下图 <strong>u 小于 f</strong> 由反向延长线相交成正立放大虚像。" />
 
 > **易错点：** 看到“放大”就选投影仪。必须先判断是实像还是虚像：$u<f$ 的放大虚像对应放大镜。
 

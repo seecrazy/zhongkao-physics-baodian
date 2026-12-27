@@ -23,6 +23,8 @@ checks:
   - "方案评价指出问题后给出改进了吗？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 测固体：先质量，后体积
 
 原理只有一行：
@@ -45,6 +47,8 @@ $$
 V=20\,\text{mL}=20\,\text{cm}^{3},\qquad \rho=\frac{54\,\text{g}}{20\,\text{cm}^{3}}=2.7\,\text{g/cm}^{3}
 $$
 
+<Diagram name="density-displacement" caption="排水法测体积：<strong>V = V₂ − V₁ = 50 − 30 = 20 mL</strong>；石块要用细线系住浸没，不触底、不碰壁。" />
+
 ## 测液体：剩余法
 
 “先测总质量、全部倒入量筒、再测空烧杯”会让烧杯壁残留液体，测得的质量偏小、体积偏大，密度偏小。
@@ -56,6 +60,8 @@ $$
 3. 烧杯和剩余牛奶质量 $m_{2}$；
 4. $\rho=\frac{m_{1}-m_{2}}{V}$。
 
+<Diagram name="density-remaining-method" caption="剩余法：<strong>倒进量筒的那部分牛奶质量 = m₁ − m₂</strong>，它正好对应量筒里读出的体积 V，避免杯壁残留带来的误差。" />
+
 > **满分提醒：** 评价题要写“问题 + 后果 + 改进”，只写“有误差”不给分。
 
 ## 误差判断：顺着公式推
@@ -63,6 +69,8 @@ $$
 - **先测体积、后测质量**：物体沾水 → $m$ 偏大 → $\rho$ 偏大；
 - **量筒读数俯视**：读数偏大 → $V$ 偏大 → $\rho$ 偏小（若用于算体积）；
 - **砝码磨损**：所测质量偏小 → $\rho$ 偏小。
+
+<Diagram name="density-cylinder-read" caption="量筒读数：<strong>俯视读 70 mL 偏大、平视读 60 mL 准确、仰视读 50 mL 偏小</strong>；真实液面只有 60 mL。" />
 
 推导模板：“由 $\rho=\frac{m}{V}$ 可知，$m$ 偏大而 $V$ 不变，故测量值偏大。”
 

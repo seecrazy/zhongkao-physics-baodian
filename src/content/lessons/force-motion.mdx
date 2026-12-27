@@ -23,6 +23,8 @@ checks:
   - "惯性后面带了“力”字吗？"
 ---
 
+import Diagram from '../../components/Diagram.astro';
+
 ## 牛顿第一定律：力与运动的正确关系
 
 一切物体在没有受到力的作用时，总保持静止状态或匀速直线运动状态。
@@ -39,6 +41,8 @@ checks:
 
 惯性不是力，不能说“受到惯性作用”“克服惯性”，只能说“由于惯性”。
 
+<Diagram name="force-inertia-brake" caption="刹车时脚随车减速，<strong>上身由于惯性保持原来的速度继续前倾</strong>；惯性只与质量有关，与速度无关。" />
+
 ## 二力平衡的四个条件
 
 作用在**同一物体**上的两个力，大小相等、方向相反、作用在同一直线上。
@@ -49,7 +53,11 @@ checks:
 2. 水平面上匀速拉动物体：拉力等于摩擦力；
 3. 悬挂的灯：拉力等于重力。
 
+<Diagram name="force-analysis" caption="受力分析先找重力，再找接触力：静止的书受<strong>重力与支持力</strong>平衡；匀速拉动的木块受<strong>拉力 = 摩擦力、支持力 = 重力</strong>。" />
+
 平衡力与相互作用力的区别：平衡力作用在同一物体上，相互作用力作用在两个相互作用的物体上（灯拉绳与绳拉灯）。
+
+<Diagram name="force-balance-vs-reaction" caption="灯受的重力与绳的拉力作用在<strong>同一个物体</strong>上，是平衡力；灯拉绳与绳拉灯分别作用在<strong>两个物体</strong>上，是相互作用力。" />
 
 ## 摩擦力的方向
 

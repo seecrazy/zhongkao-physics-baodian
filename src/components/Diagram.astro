@@ -1,0 +1,57 @@
+---
+import { DIAGRAMS } from './diagrams';
+import '../styles/diagrams.css';
+
+interface Props {
+  name: string;
+  caption?: string;
+}
+
+const { name, caption } = Astro.props;
+const def = DIAGRAMS[name];
+
+if (!def) {
+  throw new Error(`未注册的图示：${name}`);
+}
+
+const markerColors = {
+  arrow: '#29455f',
+  gold: '#b07a3c',
+  red: '#c94b3c',
+  blue: '#35689e',
+  green: '#2e7d6e',
+  muted: '#66727e',
+};
+---
+
+<figure class="lesson-figure" data-diagram={name}>
+  <div class="lesson-figure__canvas">
+    <svg
+      viewBox={def.viewBox}
+      role="img"
+      aria-labelledby={`${name}-title`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <title id={`${name}-title`}>{def.title}</title>
+      <defs>
+        {
+          Object.entries(markerColors).map(([suffix, color]) => (
+            <marker
+              id={`${name}-arrow-${suffix}`}
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill={color} />
+            </marker>
+          ))
+        }
+      </defs>
+      <g set:html={def.body} />
+    </svg>
+  </div>
+  {caption && <figcaption set:html={caption} />}
+</figure>
